@@ -1,0 +1,596 @@
+{
+  "schemaVersion": "1.0",
+  "name": "Push / Pull / Legs",
+  "goal": "Набор мышечной массы",
+  "language": "ru",
+  "durationWeeks": {
+    "min": 6,
+    "max": 8
+  },
+  "sessionsPerWeek": 3,
+  "exerciseCount": 19,
+  "weeklyWorkingSets": 57,
+  "sessionDurationMinutes": {
+    "min": 65,
+    "max": 85
+  },
+  "warmupMinutes": {
+    "min": 5,
+    "max": 7
+  },
+  "repsInReserve": {
+    "min": 2,
+    "max": 3
+  },
+  "progression": "Увеличивай вес на минимальный доступный шаг после достижения верхней границы повторений во всех трёх подходах с сохранением техники и запаса повторений.",
+  "safety": "При нарастающей боли, отдающей в ногу боли, онемении или слабости прекрати упражнение и обратись к специалисту.",
+  "mediaNotes": "Внешние URL, не встроенные файлы. Ссылки получены из результатов поиска и каталога; загрузка всех файлов отдельно не проверена. Некоторые изображения — иллюстрации или варианты тренажёров. Права на изображения принадлежат их владельцам.",
+  "days": [
+    {
+      "day": 1,
+      "type": "PUSH",
+      "weekday": "monday",
+      "muscleGroups": [
+        "Грудь",
+        "Плечи",
+        "Трицепс"
+      ],
+      "workingSets": 21,
+      "exercises": [
+        {
+          "id": "chest_press",
+          "order": 1,
+          "name": "Вертикальный жим на грудь сидя",
+          "nameEn": "Seated Chest Press",
+          "primaryMuscles": [
+            "Грудь"
+          ],
+          "secondaryMuscles": [
+            "Трицепс",
+            "Передние дельты"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://tarzanweb.jp/uploads/2019/04/20/P064-065_3.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://tarzanweb.jp/post-190098",
+          "technique": "Спина на спинке, без чрезмерного прогиба."
+        },
+        {
+          "id": "incline_chest_press",
+          "order": 2,
+          "name": "Наклонный жим на грудь в тренажёре",
+          "nameEn": "Incline Chest Press",
+          "primaryMuscles": [
+            "Верхняя часть груди"
+          ],
+          "secondaryMuscles": [
+            "Передние дельты",
+            "Трицепс"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://hoopsking.com/cdn/shop/files/Power-Leverage-V2-Incline-Chest-Press-_PL-PV2-ICP_R1_1280x.jpg?v=1752005229",
+          "imageType": "photo",
+          "imageSourceUrl": "https://hoopsking.com/products/power-leverage-v2-incline-chest-press-muscle-d-fitness",
+          "technique": "Жим вперёд и вверх, спина на опоре."
+        },
+        {
+          "id": "pec_deck",
+          "order": 3,
+          "name": "Сведение рук в тренажёре «Бабочка»",
+          "nameEn": "Pec Deck Fly",
+          "primaryMuscles": [
+            "Грудь"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0311/8527/2968/files/1_24b0b800-9df0-4b09-8772-db368be8e2a9_480x480.jpg?v=1672928685",
+          "imageType": "photo",
+          "imageSourceUrl": "https://gymgeardirect.com/blogs/news/what-is-a-pec-deck-machine",
+          "technique": "Плавно своди руки перед грудью."
+        },
+        {
+          "id": "shoulder_press",
+          "order": 4,
+          "name": "Жим на плечи в тренажёре сидя",
+          "nameEn": "Shoulder Press",
+          "primaryMuscles": [
+            "Передние дельты",
+            "Средние дельты"
+          ],
+          "secondaryMuscles": [
+            "Трицепс"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 120
+          },
+          "weightKg": null,
+          "imageUrl": "https://cdn.myikas.com/images/7dbc2809-c6d8-4611-92aa-191d6cb32de9/117ebf8a-02fd-4f1a-a10f-ed58a73f839f/3840/2.webp",
+          "imageType": "photo",
+          "imageSourceUrl": "https://proforce.com.tr/lux-04---shoulder-press-machine",
+          "technique": "Не компенсируй движение прогибом поясницы."
+        },
+        {
+          "id": "lateral_raise",
+          "order": 5,
+          "name": "Подъём рук в стороны в тренажёре",
+          "nameEn": "Machine Lateral Raise",
+          "primaryMuscles": [
+            "Средние дельты"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://gymfitclub.ir/public/images/articles/index/elevation-laterale-machine.webp",
+          "imageType": "illustration",
+          "imageSourceUrl": "https://gymfitclub.ir/articles/showarticle/205",
+          "technique": "Поднимай руки примерно до уровня плеч."
+        },
+        {
+          "id": "rope_pushdown",
+          "order": 6,
+          "name": "Разгибание рук на верхнем блоке с канатом",
+          "nameEn": "Triceps Rope Pushdown",
+          "primaryMuscles": [
+            "Трицепс"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "cable",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://d2rf5xu5rxzcu4.cloudfront.net/img/exercises/rope-pushdown/hero.jpg",
+          "imageType": "reference_image",
+          "imageSourceUrl": "https://gravitus.com/guides/exercises/rope-pushdown/",
+          "technique": "Локти возле корпуса, без раскачивания."
+        },
+        {
+          "id": "lying_triceps_extension",
+          "order": 7,
+          "name": "Французский жим с гантелями лёжа",
+          "nameEn": "Lying Dumbbell Triceps Extension",
+          "primaryMuscles": [
+            "Трицепс"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "dumbbells",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Dumbbell_Tricep_Extension/0.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "technique": "Опускай гантели по сторонам головы или немного за голову.",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Dumbbell_Tricep_Extension/1.jpg"
+          ]
+        }
+      ]
+    },
+    {
+      "day": 2,
+      "type": "PULL",
+      "weekday": "wednesday",
+      "muscleGroups": [
+        "Спина",
+        "Задние дельты",
+        "Бицепс"
+      ],
+      "workingSets": 18,
+      "exercises": [
+        {
+          "id": "neutral_lat_pulldown",
+          "order": 1,
+          "name": "Вертикальная тяга нейтральным хватом",
+          "nameEn": "Neutral Grip Lat Pulldown",
+          "primaryMuscles": [
+            "Широчайшие"
+          ],
+          "secondaryMuscles": [
+            "Бицепс"
+          ],
+          "equipment": "cable",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://www.exercises.com.au/wp-content/uploads/2016/02/Neutral-grip-lat-pulldown-1.png",
+          "imageType": "photo",
+          "imageSourceUrl": "https://www.exercises.com.au/neutral-grip-lat-pulldown/",
+          "technique": "Тяни к верхней части груди, не отклоняйся сильно назад."
+        },
+        {
+          "id": "chest_supported_row",
+          "order": 2,
+          "name": "Горизонтальная тяга с упором грудью",
+          "nameEn": "Chest Supported Row",
+          "primaryMuscles": [
+            "Широчайшие",
+            "Ромбовидные",
+            "Трапеции"
+          ],
+          "secondaryMuscles": [
+            "Бицепс"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://titan.fitness/cdn/shop/files/402013_04.jpg?v=1757433145&width=1946",
+          "imageType": "photo",
+          "imageSourceUrl": "https://titan.fitness/products/titan-series-chest-supported-row",
+          "technique": "Предпочтительно сидя с упором грудью; фото показывает наклонный вариант с опорой.",
+          "imageNote": "На фото наклонный вариант с упором грудью, в плане предпочтителен сидячий.",
+          "referenceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/"
+        },
+        {
+          "id": "straight_arm_pulldown",
+          "order": 3,
+          "name": "Пуловер на верхнем блоке",
+          "nameEn": "Straight Arm Pulldown",
+          "primaryMuscles": [
+            "Широчайшие"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "cable",
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://healthylifehuman.com/wp-content/uploads/2022/09/Rope-Straight-Arm-Pulldown-1024x640.jpg",
+          "imageType": "illustration",
+          "imageSourceUrl": "https://healthylifehuman.com/straight-arm-pulldown/",
+          "technique": "Корпус неподвижен; не повторяй глубокий наклон на иллюстрации, если он вызывает дискомфорт."
+        },
+        {
+          "id": "reverse_pec_deck",
+          "order": 4,
+          "name": "Обратная «Бабочка»",
+          "nameEn": "Reverse Pec Deck",
+          "primaryMuscles": [
+            "Задние дельты"
+          ],
+          "secondaryMuscles": [
+            "Верхняя часть спины"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://cdn.thehinh.com/2022/11/Reverse-Pec-Deck-1.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://www.thehinh.com/2022/11/lich-tap-vai-cho-nu-co-ban.html",
+          "technique": "Грудь на опоре, разводи руки без рывков."
+        },
+        {
+          "id": "preacher_curl",
+          "order": 5,
+          "name": "Сгибание рук на скамье Скотта",
+          "nameEn": "Machine Preacher Curl",
+          "primaryMuscles": [
+            "Бицепс"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://badankhooba.com/wp-content/uploads/2021/01/New-Project-2023-08-29T152854.100.webp",
+          "imageType": "photo",
+          "imageSourceUrl": "https://badankhooba.com/exercise-guides/machine-preacher-curl/",
+          "technique": "Не переразгибай локти в нижней точке."
+        },
+        {
+          "id": "seated_hammer_curl",
+          "order": 6,
+          "name": "Молотковые сгибания с гантелями сидя",
+          "nameEn": "Seated Hammer Curl",
+          "primaryMuscles": [
+            "Бицепс",
+            "Брахиалис"
+          ],
+          "secondaryMuscles": [
+            "Предплечья"
+          ],
+          "equipment": "dumbbells",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://www.aarp.org/content/dam/aarp/health/healthy-living/2022/12/1140-seated-hammer-curls.jpg",
+          "imageType": "illustration",
+          "imageSourceUrl": "https://www.aarp.org/health/healthy-living/best-arm-workouts-for-strength/",
+          "technique": "Ладони друг к другу, корпус неподвижен."
+        }
+      ]
+    },
+    {
+      "day": 3,
+      "type": "LEGS",
+      "weekday": "friday",
+      "muscleGroups": [
+        "Ноги",
+        "Ягодицы",
+        "Икры",
+        "Кор"
+      ],
+      "workingSets": 18,
+      "exercises": [
+        {
+          "id": "leg_press",
+          "order": 1,
+          "name": "Жим ногами в тренажёре",
+          "nameEn": "Leg Press",
+          "primaryMuscles": [
+            "Квадрицепсы",
+            "Ягодицы"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://www.lifefitness.cl/cdn/shop/files/hammer-strength-leg-press-don-saladino-1-1000x1000.webp?v=1747256183&width=3840",
+          "imageType": "photo",
+          "imageSourceUrl": "https://www.lifefitness.cl/products/hammer-strength-plate-loaded-linear-leg-press",
+          "technique": "Обе стопы на платформе; ограничь глубину до начала подкручивания таза.",
+          "imageNote": "Фото для идентификации тренажёра; выполняй двумя ногами."
+        },
+        {
+          "id": "glute_drive",
+          "order": 2,
+          "name": "Ягодичный мост в тренажёре Glute Drive",
+          "nameEn": "Glute Drive",
+          "primaryMuscles": [
+            "Ягодицы"
+          ],
+          "secondaryMuscles": [
+            "Задняя поверхность бедра"
+          ],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null,
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0615/0147/2942/files/Nautilus-Glute-Drive-with-user_4e7bc835-3227-41a6-8991-3217bd971c06_1024x1024.png?v=1718539692",
+          "imageType": "photo",
+          "imageSourceUrl": "https://trainingstation.co.uk/products/nautilus-glute-drive",
+          "technique": "Не переразгибай поясницу в верхней точке."
+        },
+        {
+          "id": "seated_leg_curl",
+          "order": 3,
+          "name": "Сгибание ног в тренажёре сидя",
+          "nameEn": "Seated Leg Curl",
+          "primaryMuscles": [
+            "Задняя поверхность бедра"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://body.ba/pictures/zadnja_loza_pregib_sjedeci.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://body.ba/bodybuilding/trening-i-vjezbe/najbolje-vjezbe-za-kameno-snazni-donji-dio-tijela/5698",
+          "technique": "Таз и спина на опоре."
+        },
+        {
+          "id": "leg_extension",
+          "order": 4,
+          "name": "Разгибание ног в тренажёре сидя",
+          "nameEn": "Leg Extension",
+          "primaryMuscles": [
+            "Квадрицепсы"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://ss.sport-express.ru/userfiles/materials/210/2102989/full.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://m.sport-express.ru/zozh/fitness/reviews/razgibanie-nog-v-trenazhere-pravilnaya-tehnika-vypolneniya-sidya-effektivnaya-trenirovka-nog-2318919/",
+          "technique": "Поднимай и опускай вес плавно."
+        },
+        {
+          "id": "seated_calf_raise",
+          "order": 5,
+          "name": "Подъём на носки в тренажёре сидя",
+          "nameEn": "Seated Calf Raise",
+          "primaryMuscles": [
+            "Камбаловидная мышца",
+            "Икры"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "sets": 3,
+          "reps": {
+            "min": 15,
+            "max": 20,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://www.skelcore.com/cdn/shop/articles/calf-raises-machine-techniques-for-maximum-growth_20251226231139_20251226_1280x1100_crop_center.jpg?v=1766870108",
+          "imageType": "reference_image",
+          "imageSourceUrl": "https://www.skelcore.com/blogs/news/calf-raises-machine-techniques-for-maximum-growth-and-lower-leg-development",
+          "technique": "Без пружинящих движений."
+        },
+        {
+          "id": "pallof_press",
+          "order": 6,
+          "name": "Жим Паллофа на блоке",
+          "nameEn": "Cable Pallof Press",
+          "primaryMuscles": [
+            "Пресс",
+            "Косые мышцы живота",
+            "Стабилизаторы корпуса"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "cable",
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": true
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null,
+          "imageUrl": "https://cdn.motra.com/exercise-assets/51ea545cbc/thumbnailOriginal.jpg",
+          "imageType": "photo",
+          "imageSourceUrl": "https://motra.com/exercises/cablePallofPress",
+          "technique": "Сопротивляйся повороту корпуса; небольшой вес."
+        }
+      ]
+    }
+  ]
+}

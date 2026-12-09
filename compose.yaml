@@ -1,0 +1,12 @@
+services:
+  trainings:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - trainings-data:/var/lib/trainings
+    env_file:
+      - .env
+    restart: unless-stopped
+volumes:
+  trainings-data:

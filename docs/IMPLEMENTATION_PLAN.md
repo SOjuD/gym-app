@@ -1,0 +1,144 @@
+# Trainings — Implementation Plan
+
+**Last updated:** 2026-12-09\
+**Baseline:** MVP commit `ab4a760` (local repository, not a verified production deployment).\
+**Current milestone:** M1 — online mobile workout flow.\
+**Next task:** TR-004 — verify plan UI, then TR-005 and TR-006; real-device deployment acceptance follows in TR-016/TR-033.
+
+## Agent workflow
+
+This file is the canonical implementation tracker. Read it and AGENTS.md before modifying code.
+1. Inspect the actual repository, current branch and uncommitted changes. Reconcile this plan with evidence; do not assume a checked box means a feature is production-ready.
+2. Select the first unblocked task in the current milestone unless the user prioritizes otherwise. Work on one coherent task at a time; respect dependencies.
+3. Set its status to IN_PROGRESS. Implement, test, and update this file in the same change.
+4. Only set DONE and check the box after every acceptance criterion is verified; record tests, relevant files and commit if available. If validation is unavailable, use VERIFY or BLOCKED and explain why.
+5. Never silently change scope, overwrite user edits, publish, deploy to a live server or transmit personal data without authorization. Never commit secrets, real workout histories or database backups.
+6. At handoff report completed IDs, test results, open risks and next ID. Keep dates ISO 8601. Do not invent evidence or commit hashes.
+
+Status: TODO = not started; IN_PROGRESS = underway; VERIFY = code present, acceptance incomplete; BLOCKED = external prerequisite; DONE = verified. Checkboxes represent DONE only.
+
+## Product scope and architecture
+
+Personal mobile-first PWA for Sweet Home: view Push/Pull/Legs, execute and log workouts, review history, persist active sessions on the home server, integrate Home Assistant, and use an optional AI coach.
+
+- React + TypeScript + Vite; native CSS currently; introduce libraries only when useful.
+- FastAPI + Pydantic + SQLite; add migrations and repository boundaries as complexity grows.
+- Static seed: data/workout_plan.json (19 exercises, 57 sets, 3 days); preserve original data.
+- Server is authoritative for sessions and timers. Retain existing localStorage drafts and recover/export them without data loss; full offline writes and IndexedDB outbox are deferred.
+- Docker Compose, private HTTPS reverse proxy and VPN; no public unauthenticated service.
+- HA Companion is the primary MVP notification channel via server-side NotificationProvider; HA is not the source of training truth. Core workouts remain usable when HA or AI is unavailable. HA add-on packaging is optional, not required.
+- LLMProvider abstracts protocol; initial DIAL Core/OpenAI-compatible endpoint, later other providers. No paid dependency required for core features; external inference availability and cost depend on authorized endpoint.
+- AI proposes changes only; user accepts explicitly. Store data locally; minimize and preview external context, never send health notes by default.
+
+### Rest timer and notification architecture
+
+React PWA → FastAPI → SQLite (active session, completed sets, timer deadline, notification jobs) → NotificationProvider → Home Assistant → iPhone / Apple Watch.
+
+- Backend stores UTC deadlines, not a browser countdown; completing a set and creating its timer are atomic and idempotent. UI derives countdown from deadline and server time, refreshes after foreground/reload.
+- Persist timer generation and notification job state; cancel/supersede on next set, extension, cancellation or session completion. Recover on restart; suppress obsolete jobs and avoid unbounded retries. External push delivery is best effort; exact-once delivery cannot be guaranteed.
+- HA receives notifications through an allowlisted server-side service target; keep HA credentials out of the frontend. No LLM dependency for timers or reminders.
+- User configures rest duration and notification target. Notification includes current exercise, next set and private PWA link. Optional actionable extension (+30 seconds) is validated against current timer generation.
+- Standard remote push depends on internet and external delivery infrastructure; no paid subscription required. Access to PWA outside home uses private VPN/HTTPS.
+
+## Milestones
+
+| ID | Deliverable | Status |
+|---|---|---|
+| M0 | Initial runnable source and baseline tests | DONE |
+| M1 | Online mobile workout flow | VERIFY |
+| M2 | Canonical data, server sessions and rest timer | TODO |
+| M3 | Private deployment and PWA installation | TODO |
+| M4 | HA push notifications and real-device MVP acceptance | TODO |
+| M6 | Analytics and release hardening (core analytics first) | TODO |
+| M5 | Replaceable LLM and AI coach | TODO |
+
+Execution order: M0 → M1 → M2 → M3 → M4 (MVP gate) → TR-027 → M5 → remaining M6. Milestone IDs are retained for existing references; TR-010–012 retain their original identities, with TR-010/011 deferred and TR-012 moved into M3. Deferred tasks do not block MVP or V1.
+
+## M0 — Initial source
+
+- [x] **TR-001** DONE — repository, AGENTS.md, README, React/FastAPI scaffold. Acceptance: tracked source, production build works. Evidence: baseline commit and successful TypeScript/Vite build.
+- [x] **TR-002** DONE — preserve seed JSON; serve plan. Acceptance: API returns 3 days, 19 exercises, 57 sets. Evidence: backend/test_main.py baseline test passed.
+- [x] **TR-003** DONE — SQLite history and idempotent workout submission. Acceptance: repeated identical PUT creates one record; conflicting payload returns 409 and invalid set returns 422. Evidence: backend/test_main.py baseline test passed.
+
+## M1 — Mobile MVP
+
+- [ ] **TR-004** VERIFY — plan/day navigation, exercise details, technique, source links. Depends: TR-002. Acceptance: all 19 cards accessible; reps and per-side flag correct; unavailable images show a clear fallback; no horizontal overflow at 320–430px.
+- [ ] **TR-005** VERIFY — workout flow, weights/reps, previous values, rest timer, draft, history and JSON export. Depends: TR-003. Acceptance: start/resume/complete partial or full session; validation prevents invalid records; existing countdown and draft survive reload (server timer acceptance in TR-031); feedback and history preserved; export parses.
+- [ ] **TR-006** TODO — E2E acceptance. Depends: TR-004, TR-005. Acceptance: Playwright verifies plan, workout, reload, validation and explicit server-unreachable state; no offline completion requirement. Actual iPhone Safari and installed PWA acceptance in TR-016. Existing tests/smoke.py was not run successfully (Chromium unavailable in previous environment). Use isolated test DB. Record actual results; do not mark iPhone verified using desktop emulation.
+- [ ] **TR-007** TODO — polish mobile UX. Depends: TR-006. Acceptance: prominent start/resume, readable exercise cards and large tap targets; distinguish server reachability from network status; failed saves visible and retryable; accessible labels; plan and history usable one-handed.
+
+## M2 — Canonical data, active sessions and server timer
+
+- [ ] **TR-008** TODO — canonical plan schema and validation/import. Depends: TR-002. Acceptance: versioned JSON format; preview and validate import; reject invalid/duplicate IDs, invalid ranges, inconsistent set counts; atomic activation; preserve original seed and prior plans.
+- [ ] **TR-009** TODO — persistent plan versions and workout snapshots. Depends: TR-008. Acceptance: workouts reference immutable plan version; old sessions remain readable when exercises change; migrate existing SQLite safely; test rollback and restore.
+- [ ] **TR-030** TODO — authoritative active sessions and set log. Depends: TR-005, TR-009. Acceptance: create/resume active session from another device or after browser restart; persist each set with stable operation ID; duplicate/concurrent submissions do not duplicate sets; complete or cancel explicitly; preserve existing drafts via documented recovery/import; UI never reports unsaved data as saved.
+- [ ] **TR-031** TODO — persistent server rest timer. Depends: TR-030. Acceptance: set completion atomically creates configurable rest deadline; start/extend/cancel/finish endpoints are idempotent and version-checked; countdown restores after reload and phone lock; restart recovers pending deadlines; superseded/cancelled timers never generate fresh alerts; fake-clock tests cover expiration, restart, duplicate submission, concurrent updates and stale events; durable notification job created at expiry without needing HA or LLM.
+
+## M3 — Deployment
+
+- [ ] **TR-012** TODO — online PWA installation and safe updates. Depends: TR-005. Acceptance: valid manifest/icons, installable on iPhone via HTTPS; service worker does not cache private API responses or mask server failures; updates do not lose saved sessions or existing drafts; no full offline workout or IndexedDB requirement.
+- [ ] **TR-013** VERIFY — Docker packaging. Depends: TR-003. Acceptance: clean docker compose build/up; health endpoint; persistent volume survives restart; logs and graceful shutdown; smoke test from clean checkout. Docker files exist; runtime not yet verified.
+- [ ] **TR-014** TODO — access control and HTTPS. Depends: TR-013. Acceptance: private access via existing VPN or WireGuard; trusted TLS on iPhone; authenticated API and UI (or documented trusted proxy boundary); CSRF protections where applicable; deny unauthorized calls; no secrets in frontend or Git.
+- [ ] **TR-015** TODO — backup and recovery. Depends: TR-009, TR-013. Acceptance: consistent SQLite backup including media/config as appropriate; retention and restore instructions; tested restore to disposable environment; no personal backup in repository.
+- [ ] **TR-016** TODO — deploy and accept on home server. Depends: TR-012, TR-014, TR-015, TR-031. Acceptance: user-authorized deployment; access via private HTTPS inside/outside LAN; install on iPhone; verify Safari and installed PWA plan, set logging, resume and timer across lock/reload; confirm backup and rollback, verify health.
+
+## M4 — Home Assistant notifications (MVP gate)
+
+- [ ] **TR-032** TODO — replaceable NotificationProvider and HA implementation. Depends: TR-031. Acceptance: provider-neutral notification payload, Mock/Disabled and HomeAssistant implementations selectable by configuration; server-side HA URL/token and allowlisted notify.mobile_app target; bounded timeouts/retries, durable job processing, auditable outcome without secrets; expiry notification includes exercise, next set and configured PWA URL; stale jobs suppressed; mock tests for unavailable HA, retries and cancellation; workout flow unaffected by failure. Web Push provider optional later.
+- [ ] **TR-033** TODO — real-device rest notifications. Depends: TR-016, TR-032. Acceptance: confirm actual HA Companion registration and authorized test on iPhone outside LAN; complete set, lock phone, receive alert without open PWA; repeat with PWA closed and backend restart during rest; verify cancellation/extension and no obsolete alerts; test tap opens correct session via private URL; verify Apple Watch mirroring when configured, record Focus/delivery limitations and observed latency. Do not mark DONE from mock tests alone.
+- [ ] **TR-034** TODO — actionable notification extension (post-MVP enhancement). Depends: TR-033. Acceptance: authenticated HA callback for +30 seconds, validates session and timer generation, rejects duplicate/stale actions, schedules updated deadline; test device support; UI extension always works independently.
+
+
+- [ ] **TR-017** VERIFY — status API and REST sensor example. Depends: TR-003. Acceptance: read-only scoped access; verify actual HA installation receives next workout and status; unavailable endpoint handled safely. Existing sample infrastructure/home-assistant.yaml and /api/v1/integrations/ha/status.
+- [ ] **TR-018** TODO — scheduling and metrics. Depends: TR-017, TR-009. Acceptance: configurable workout days and next-day logic; timezone Europe/Minsk by default; last workout, weekly count/target, scheduled today, active status if supported; metrics reflect committed server data.
+- [ ] **TR-019** TODO — scheduled workout reminders. Depends: TR-016, TR-018, TR-032. Acceptance: configurable morning reminder with private HTTPS link; gym arrival/geofence deferred; suppress duplicates and reminders after completion; verify actual iPhone delivery. Avoid exposing location or workout details unnecessarily.
+- [ ] **TR-020** TODO — HA dashboard and completion events. Depends: TR-018. Acceptance: read-only cards and deep link to PWA; local authenticated event/webhook, idempotent completion; HA downtime doesn't block workout. Optional NFC/Shortcuts documented separately.
+
+## M5 — AI coach (after core analytics TR-027)
+
+- [ ] **TR-021** VERIFY — provider boundary and mock. Depends: TR-003. Acceptance: provider-neutral request/response types (messages, tools, structured results, usage/errors); mock provider testable without network; configuration selects provider; no dependency from domain to DIAL. Current backend/llm.py is a minimal Protocol + DialProvider only.
+- [ ] **TR-022** TODO — DIAL integration contract. Depends: TR-021. Acceptance: user supplies authorized URL, deployment and key (server-side only); verify actual Chat Completions or Responses endpoint and capabilities; adapter normalizes error/tool response; timeout, bounded retries, no secret logging; mock contract tests and authorized live smoke test. Reference: https://github.com/epam/ai-dial-adapter-openai ; do not assume standalone adapter URL equals DIAL Core.
+- [ ] **TR-023** TODO — context and read tools. Depends: TR-009, TR-021, TR-027. Acceptance: profile, active plan, recent history and deterministic progress metrics from repositories; allowlisted tools with typed arguments and bounded queries; minimal data, explicit consent before external transfer; no arbitrary SQL or network tools.
+- [ ] **TR-024** TODO — coach and proposal lifecycle. Depends: TR-022, TR-023. Acceptance: user asks questions and analyzes recent workouts; validated proposal with rationale and base plan version; preview diff; accept/reject explicitly; stale proposal returns conflict; acceptance creates new version atomically; failure leaves active plan untouched. No automatic medical or load decisions.
+- [ ] **TR-025** TODO — AI evaluations. Depends: TR-024. Acceptance: test tool sequence, invalid arguments, prompt injection, impossible exercise IDs, missing history, malformed output, unavailable provider, excessive calls and sensitive-data leakage; verify proposal cannot mutate active plan without approval.
+- [ ] **TR-026** TODO — provider substitution. Depends: TR-021, TR-025. Acceptance: swap DIAL for mock or second compatible provider via configuration, same application contract and UI; unsupported capabilities reported; core app functional with AI disabled. Optional Ollama later, no required recurring cost.
+
+## M6 — Analytics and release (TR-027 before M5)
+
+- [ ] **TR-027** TODO — history analytics. Depends: TR-009. Acceptance: per-exercise load/reps trends, session counts, volume with consistent units; correct missing weights and partial sessions; calculations deterministic, tested independently from LLM.
+- [ ] **TR-028** TODO — reports. Depends: TR-027, TR-024. Acceptance: weekly report from canonical data; manual generation and optional HA notification; local results persist; duplicate jobs suppressed; external inference opt-in.
+- [ ] **TR-029** TODO — CI and release gate. Depends: required M1–M5 tasks, TR-027; excludes deferred tasks. Acceptance: reproducible install/build/test in GitHub CI; backend tests, frontend typecheck, E2E, migration and restore test; no credentials; documented deployment/rollback; review remaining risks. Do not create/push remote without authorization.
+
+## Definition of done
+
+Every task: acceptance criteria met, tests executed and results recorded, docs/config updated when necessary, no unrelated changes, no secrets or personal data exposed. Mark unavailable checks as VERIFY/BLOCKED, not DONE. MVP requires TR-004–009, TR-012–016, TR-017–019 and TR-030–033 verified, including real iPhone PWA access, persisted active sessions, private deployment, backup restore, rest notifications with locked phone and scheduled reminders. TR-020 and TR-034 are enhancements, not MVP blockers. V1 additionally requires core analytics, provider-independent AI flow with explicit proposal approval, and release checks. Full offline operation is not an acceptance requirement.
+
+## Verification commands
+
+From repository root:
+```bash
+python -m unittest discover -s backend
+cd frontend && npm ci && npm run build
+```
+For browser E2E, see README.md and tests/smoke.py. Run with an isolated database/server.
+
+## Progress log
+
+| Date | Task | Evidence / result |
+|---|---|---|
+| 2026-12-08 | TR-001–003 | Baseline ab4a760; build passed; backend test passed; seed preserved. |
+| 2026-12-08 | TR-004–006 | UI and smoke script exist; browser launch failed because Chromium executable unavailable; download blocked. No mobile acceptance. |
+| 2026-12-08 | TR-013, TR-017, TR-021 | Docker, HA sample/status endpoint and minimal DIAL provider created; live integrations unverified. |
+| 2026-12-09 | Roadmap | Reconciled with local baseline README and Git; all remaining acceptance work tracked. |
+| 2026-12-09 | Roadmap revision | Retained standalone PWA; prioritized persistent server timers and HA Companion notifications; deferred full offline work. Planning only: no new implementation or test results claimed. |
+| 2026-12-09 | Git setup | Initialized main and configured https://github.com/SOjuD/gym-app.git as origin with user authorization. Expanded Git/Docker exclusions for local environments, secrets, databases, backups and generated files. npm run build and backend unittest passed; publication candidates checked for credential patterns. |
+
+## Deferred / out of scope
+
+- [ ] **TR-010** TODO (DEFERRED) — IndexedDB migration and durable outbox. Depends: TR-005. Acceptance: migrate cached localStorage records without loss; transactional draft/outbox writes; unique operation IDs; retry/backoff; conflict surfaced; no duplicates after repeated sync or concurrent tabs; manual retry and pending indicators.
+- [ ] **TR-011** TODO (DEFERRED) — offline media. Depends: TR-008. Acceptance: retain original source attribution; download only permitted assets to local storage, validate MIME/size and failures; no arbitrary server-side URL fetching; offline-ready status lists missing photos; fallback technique available.
+
+Optional: Web Push provider, HA Add-on packaging, geofence, expanded voice/NFC automations.
+
+
+Native iOS/Watch app, multi-user access, MCP, A2A, multi-agent orchestration, vector DB/RAG, HACS custom integration, paid fitness subscriptions. Reconsider only via user-approved roadmap update.

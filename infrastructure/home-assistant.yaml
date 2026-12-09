@@ -1,0 +1,10 @@
+# Example: merge with existing Home Assistant configuration.
+# Replace URL with the reachable private HTTPS address.
+rest:
+  - resource: https://trainings.example.internal/api/v1/integrations/ha/status
+    scan_interval: 60
+    sensor:
+      - name: Trainings Next Workout
+        value_template: "{{ value_json.next_workout }}"
+      - name: Trainings Total Workouts
+        value_template: "{{ value_json.total_workouts }}"
