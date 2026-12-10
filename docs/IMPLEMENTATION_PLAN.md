@@ -1,13 +1,20 @@
 # Trainings — Implementation Plan
 
-**Last updated:** 2026-12-09\
+**Last updated:** 2026-12-10\
 **Baseline:** MVP commit `ab4a760` (local repository, not a verified production deployment).\
 **Current milestone:** M1 — online mobile workout flow.\
-**Next task:** TR-004 — verify plan UI, then TR-005 and TR-006; real-device deployment acceptance follows in TR-016/TR-033.
+**Next task:** TR-035 manual mobile layout review (API checks and desktop Chromium smoke scenarios passed on 2026-12-10); then resume TR-004–006. Real-device deployment acceptance follows in TR-016/TR-033.
 
 ## Agent workflow
 
 This file is the canonical implementation tracker. Read it and AGENTS.md before modifying code.
+
+Repository conventions: keep documentation, identifiers, filenames, CLI output,
+and developer-facing messages in English. Russian is reserved for application UI
+content and tests of that content. Do not add code comments or docstrings; explain
+architecture in English Markdown documentation and keep code readable through
+names, types, and structure.
+
 1. Inspect the actual repository, current branch and uncommitted changes. Reconcile this plan with evidence; do not assume a checked box means a feature is production-ready.
 2. Select the first unblocked task in the current milestone unless the user prioritizes otherwise. Work on one coherent task at a time; respect dependencies.
 3. Set its status to IN_PROGRESS. Implement, test, and update this file in the same change.
@@ -19,7 +26,7 @@ Status: TODO = not started; IN_PROGRESS = underway; VERIFY = code present, accep
 
 ## Product scope and architecture
 
-Personal mobile-first PWA for Sweet Home: view Push/Pull/Legs, execute and log workouts, review history, persist active sessions on the home server, integrate Home Assistant, and use an optional AI coach.
+Personal mobile-first PWA for Sweet Home: view and edit a training plan with arbitrary days, execute and log workouts, review history, persist active sessions on the home server, integrate Home Assistant, and use an optional AI coach. All user-facing content is Russian; English exercise names are internal search aliases only.
 
 - React + TypeScript + Vite; native CSS currently; introduce libraries only when useful.
 - FastAPI + Pydantic + SQLite; add migrations and repository boundaries as complexity grows.
@@ -64,13 +71,14 @@ Execution order: M0 → M1 → M2 → M3 → M4 (MVP gate) → TR-027 → M5 →
 
 - [ ] **TR-004** VERIFY — plan/day navigation, exercise details, technique, source links. Depends: TR-002. Acceptance: all 19 cards accessible; reps and per-side flag correct; unavailable images show a clear fallback; no horizontal overflow at 320–430px.
 - [ ] **TR-005** VERIFY — workout flow, weights/reps, previous values, rest timer, draft, history and JSON export. Depends: TR-003. Acceptance: start/resume/complete partial or full session; validation prevents invalid records; existing countdown and draft survive reload (server timer acceptance in TR-031); feedback and history preserved; export parses.
-- [ ] **TR-006** TODO — E2E acceptance. Depends: TR-004, TR-005. Acceptance: Playwright verifies plan, workout, reload, validation and explicit server-unreachable state; no offline completion requirement. Actual iPhone Safari and installed PWA acceptance in TR-016. Existing tests/smoke.py was not run successfully (Chromium unavailable in previous environment). Use isolated test DB. Record actual results; do not mark iPhone verified using desktop emulation.
+- [ ] **TR-006** TODO — E2E acceptance. Depends: TR-004, TR-005. Acceptance: Playwright verifies plan, workout, reload, validation and explicit server-unreachable state; no offline completion requirement. Actual iPhone Safari and installed PWA acceptance in TR-016. All three existing smoke scripts passed in desktop Chromium on 2026-12-10, using a separate empty test database for each run. Broader E2E acceptance remains open. Record actual results; do not mark iPhone verified using desktop emulation.
 - [ ] **TR-007** TODO — polish mobile UX. Depends: TR-006. Acceptance: prominent start/resume, readable exercise cards and large tap targets; distinguish server reachability from network status; failed saves visible and retryable; accessible labels; plan and history usable one-handed.
 
 ## M2 — Canonical data, active sessions and server timer
 
-- [ ] **TR-008** TODO — canonical plan schema and validation/import. Depends: TR-002. Acceptance: versioned JSON format; preview and validate import; reject invalid/duplicate IDs, invalid ranges, inconsistent set counts; atomic activation; preserve original seed and prior plans.
-- [ ] **TR-009** TODO — persistent plan versions and workout snapshots. Depends: TR-008. Acceptance: workouts reference immutable plan version; old sessions remain readable when exercises change; migrate existing SQLite safely; test rollback and restore.
+- [ ] **TR-035** VERIFY — editable plan and local exercise catalog. User priority. Implemented: preserve the 19 selected seed exercises; arbitrary Russian day names with stable IDs; add/remove/reorder days and exercises; replace an exercise; edit set/repetition/rest targets; search/filter/page a local catalog of 880 imported + 19 original exercises; create custom exercises; persist immutable plan versions; reject stale updates atomically; preserve historical and in-progress workout snapshots, including legacy queues. All 880 imported names translated to Russian; original English names are search-only. Imported Russian technique descriptions are included; entries without source instructions use a localized fallback. Source/license and idempotent import documented in data/EXERCISE_CATALOG_SOURCE.md. Evidence: 8 backend tests, production build, source JSON unchanged, local SQLite has 899 exercises/version 1. Initial browser execution was blocked by sandbox permissions. On 2026-12-10, tests/smoke.py, tests/smoke_editor.py, and tests/smoke_workflows.py all passed in desktop Chromium with isolated databases, including 320/390/430px overflow checks. Remaining: manual mobile layout review; actual iPhone acceptance is tracked separately.
+- [ ] **TR-008** VERIFY — canonical plan schema and validation/import. Depends: TR-002. Acceptance: versioned JSON format; preview and validate import; reject invalid/duplicate IDs, invalid ranges, inconsistent set counts; atomic activation; preserve original seed and prior plans. TR-035 provides validated editor activation, derived totals, unique IDs and immutable versions. General JSON import/preview remains TODO.
+- [ ] **TR-009** VERIFY — persistent plan versions and workout snapshots. Depends: TR-008. Acceptance: workouts reference immutable plan version; old sessions remain readable when exercises change; migrate existing SQLite safely; test rollback and restore. Implemented under TR-035: legacy table migration without modifying original history payloads, immutable versions, server-validated day snapshots, versioned local drafts, idempotent legacy retries, concurrent plan activation conflict and invalid-update rollback tests. Full backup/restore acceptance remains TODO.
 - [ ] **TR-030** TODO — authoritative active sessions and set log. Depends: TR-005, TR-009. Acceptance: create/resume active session from another device or after browser restart; persist each set with stable operation ID; duplicate/concurrent submissions do not duplicate sets; complete or cancel explicitly; preserve existing drafts via documented recovery/import; UI never reports unsaved data as saved.
 - [ ] **TR-031** TODO — persistent server rest timer. Depends: TR-030. Acceptance: set completion atomically creates configurable rest deadline; start/extend/cancel/finish endpoints are idempotent and version-checked; countdown restores after reload and phone lock; restart recovers pending deadlines; superseded/cancelled timers never generate fresh alerts; fake-clock tests cover expiration, restart, duplicate submission, concurrent updates and stale events; durable notification job created at expiry without needing HA or LLM.
 
@@ -132,6 +140,9 @@ For browser E2E, see README.md and tests/smoke.py. Run with an isolated database
 | 2026-12-09 | Roadmap | Reconciled with local baseline README and Git; all remaining acceptance work tracked. |
 | 2026-12-09 | Roadmap revision | Retained standalone PWA; prioritized persistent server timers and HA Companion notifications; deferred full offline work. Planning only: no new implementation or test results claimed. |
 | 2026-12-09 | Git setup | Initialized main and configured https://github.com/SOjuD/gym-app.git as origin with user authorization. Expanded Git/Docker exclusions for local environments, secrets, databases, backups and generated files. npm run build and backend unittest passed; publication candidates checked for credential patterns. |
+| 2026-12-09 | TR-035; parts of TR-008/009 | Added plan editor, local Russian catalog (880 + 19), custom exercises, atomic versions and workout snapshots. npm run build passed; .venv/bin/python -m unittest discover -s backend: 8 passed. Source plan unchanged; local catalog imported (899 records), version 1 retained. Browser acceptance blocked by sandbox: localhost bind operation not permitted; installed Chromium launch failed with bootstrap_check_in permission denied. Smoke script added, not claimed as passed. |
+| 2026-12-10 | Repository conventions | Updated agent rules for comment-free code and English documentation, filenames, CLI output, CI labels, and developer messages. Removed code/config comments and docstrings; moved Vite type configuration to tsconfig.json. Preserved Russian application interface content and seed data. make check passed: lint, formatting, production build, 9 backend tests, and 10 deployment-script tests. CLI help and shell syntax checks passed; no live deployment or browser acceptance performed. |
+| 2026-12-10 | Readability refactor | Separated HTTP routes, catalog operations, and persistence; extracted frontend API/normalization/workout helpers; clarified names, screen selection, and service-worker flow without code comments. make check passed: lint, formatting, build, 11 backend tests, 10 deployment-script tests, and 11 frontend checks (8 top-level tests plus 3 subtests). All three browser smoke scripts passed before and after refactoring with separate disposable databases. Compared 42 baseline API responses, including OpenAPI, catalog, plan versions, history, validation, and idempotent retries: identical status codes and complete JSON bodies. Seed/catalog files, deployment scripts, infrastructure, and container configuration unchanged. No live deployment or actual iPhone acceptance. |
 
 ## Deferred / out of scope
 

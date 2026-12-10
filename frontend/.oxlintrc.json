@@ -1,0 +1,31 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "react", "oxc"],
+  "categories": { "correctness": "error" },
+  "rules": {
+    "curly": "error",
+    "eqeqeq": "error",
+    "no-debugger": "error",
+    "typescript/no-explicit-any": "error",
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/purity": "off",
+    "react/set-state-in-effect": "off"
+  },
+  "env": { "browser": true },
+  "ignorePatterns": ["node_modules/**", "dist/**"],
+  "overrides": [
+    {
+      "files": ["tests/*.test.js"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["vite.config.ts"],
+      "env": { "node": true }
+    },
+    {
+      "files": ["public/sw.js"],
+      "env": { "serviceworker": true }
+    }
+  ]
+}

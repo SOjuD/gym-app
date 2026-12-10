@@ -1,9 +1,67 @@
-const CACHE='trainings-v1';
-self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['/', '/manifest.webmanifest','/icon.svg'])).then(()=>self.skipWaiting())));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
-self.addEventListener('fetch',e=>{
- const r=e.request,u=new URL(r.url);
- if(r.method!=='GET'||u.pathname.startsWith('/api/'))return;
- if(u.origin!==self.location.origin && r.destination!=='image')return;
- e.respondWith(fetch(r).then(res=>{if(res.ok||res.type==='opaque'){const copy=res.clone();caches.open(CACHE).then(c=>c.put(r,copy)).catch(()=>{});}return res;}).catch(async()=>await caches.match(r)||(r.mode==='navigate'?await caches.match('/'):undefined)||Response.error()));
+const CACHE_NAME = 'trainings-v1';
+const SHELL_URLS = ['/', '/manifest.webmanifest', '/icon.svg'];
+
+async function installShell() {
+  const cache = await caches.open(CACHE_NAME);
+  await cache.addAll(SHELL_URLS);
+  await self.skipWaiting();
+}
+
+async function activateCache() {
+  const cacheNames = await caches.keys();
+  const oldCacheNames = cacheNames.filter((name) => name !== CACHE_NAME);
+  await Promise.all(oldCacheNames.map((name) => caches.delete(name)));
+  await self.clients.claim();
+}
+
+async function tryCacheResponse(request, response) {
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function fetchWithCacheFallback(request) {
+  try {
+    const response = await fetch(request);
+    if (response.ok || response.type === 'opaque') {
+      void tryCacheResponse(request, response.clone());
+    }
+    return response;
+  } catch {
+    const cachedResponse = await caches.match(request);
+    if (cachedResponse) {
+      return cachedResponse;
+    }
+    if (request.mode === 'navigate') {
+      const cachedShell = await caches.match('/');
+      if (cachedShell) {
+        return cachedShell;
+      }
+    }
+    return Response.error();
+  }
+}
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(installShell());
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(activateCache());
+});
+
+self.addEventListener('fetch', (event) => {
+  const request = event.request;
+  const url = new URL(request.url);
+  if (request.method !== 'GET' || url.pathname.startsWith('/api/')) {
+    return;
+  }
+  if (url.origin !== self.location.origin && request.destination !== 'image') {
+    return;
+  }
+  event.respondWith(fetchWithCacheFallback(request));
 });
