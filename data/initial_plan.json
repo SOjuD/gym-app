@@ -1,0 +1,699 @@
+{
+  "schemaVersion": "2.0",
+  "name": "Грудь и плечи / Спина / Ноги",
+  "goal": "Набор мышечной массы",
+  "language": "ru",
+  "durationWeeks": {
+    "min": 6,
+    "max": 8
+  },
+  "sessionsPerWeek": 3,
+  "exerciseCount": 19,
+  "weeklyWorkingSets": 57,
+  "sessionDurationMinutes": {
+    "min": 65,
+    "max": 85
+  },
+  "warmupMinutes": {
+    "min": 5,
+    "max": 7
+  },
+  "repsInReserve": {
+    "min": 2,
+    "max": 3
+  },
+  "progression": "Увеличивай вес на минимальный доступный шаг после достижения верхней границы повторений во всех запланированных подходах с сохранением техники и запаса повторений.",
+  "safety": "При нарастающей боли, отдающей в ногу боли, онемении или слабости прекрати упражнение и обратись к специалисту.",
+  "mediaNotes": "Внешние URL, не встроенные файлы. Ссылки получены из результатов поиска и каталога; загрузка всех файлов отдельно не проверена. Некоторые изображения — иллюстрации или варианты тренажёров. Права на изображения принадлежат их владельцам.",
+  "days": [
+    {
+      "day": 1,
+      "type": "PUSH",
+      "weekday": "monday",
+      "muscleGroups": [
+        "Грудь",
+        "Плечи",
+        "Трицепс"
+      ],
+      "workingSets": 21,
+      "exercises": [
+        {
+          "id": "free-db_ceba3398f3f0982a1e87",
+          "name": "Жим от груди в рычажном тренажёре",
+          "nameEn": "Leverage Chest Press",
+          "primaryMuscles": [
+            "Грудь"
+          ],
+          "secondaryMuscles": [
+            "Плечи",
+            "Трицепс"
+          ],
+          "equipment": "machine",
+          "technique": "1. Загрузите подходящий груз на штифты и отрегулируйте сиденье по своему росту. В начале движения ручки должны находиться вблизи низа или середины грудных мышц.\n\n2. Грудь и голова должны быть подняты, а лопатки втянуты. Это будет ваша исходная позиция.\n\n3. Нажмите рукоятки вперед, вытянув их в локтях.\n\n4. После небольшой паузы в верхней точке верните вес чуть выше исходного положения, сохраняя напряжение в мышцах, не возвращая вес до упора до завершения подхода.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Chest_Press/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Chest_Press/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Leverage_Chest_Press",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 1,
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_0c70165e50e53ac4d36c",
+          "name": "Наклонный жим от груди в рычажном тренажёре",
+          "nameEn": "Leverage Incline Chest Press",
+          "primaryMuscles": [
+            "Грудь"
+          ],
+          "secondaryMuscles": [
+            "Плечи",
+            "Трицепс"
+          ],
+          "equipment": "machine",
+          "technique": "1. Загрузите подходящий груз на штифты и отрегулируйте сиденье по своему росту. В начале движения ручки должны находиться вблизи верхней части грудных мышц. Грудь и голова должны быть подняты, а лопатки втянуты. Это будет ваша исходная позиция.\n\n2. Нажмите рукоятки вперед, вытянув их в локтях.\n\n3. После небольшой паузы в верхней точке верните вес чуть выше исходного положения, сохраняя напряжение в мышцах, не возвращая вес до упора до завершения подхода.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Incline_Chest_Press/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Incline_Chest_Press/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Leverage_Incline_Chest_Press",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 2,
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_a30f6a02eaa26200e5fe",
+          "name": "Растяжка «бабочка»",
+          "nameEn": "Butterfly",
+          "primaryMuscles": [
+            "Грудь"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Сядьте на тренажер, положив спину на подушку.\n\n2. Возьмитесь за ручки. Совет: плечи должны быть расположены параллельно полу; отрегулируйте машину соответствующим образом. Это будет ваша исходная позиция.\n\n3. Медленно сдвиньте ручки вместе, одновременно сжимая грудь посередине. Выдохните во время этой части движения и задержите сокращение на секунду.\n\n4. Медленно вернитесь в исходное положение на вдохе, пока мышцы груди полностью не растянутся.\n\n5. Повторите рекомендуемое количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butterfly/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Butterfly/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Butterfly",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 3,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_97cdb9114a59006a5ec3",
+          "name": "Жим на плечи в рычажном тренажёре",
+          "nameEn": "Leverage Shoulder Press",
+          "primaryMuscles": [
+            "Плечи"
+          ],
+          "secondaryMuscles": [
+            "Трицепс"
+          ],
+          "equipment": "machine",
+          "technique": "1. Загрузите подходящий груз на штифты и отрегулируйте сиденье по своему росту. Ручки должны находиться на уровне плеч в начале движения. Грудь и голова должны быть подняты, а ручки держаться пронированным хватом. Это будет ваша исходная позиция.\n\n2. Нажмите ручки вверх, вытягивая их через локоть.\n\n3. После небольшой паузы в верхней точке верните вес чуть выше исходного положения, сохраняя напряжение в мышцах, не возвращая вес до упора до завершения подхода.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shoulder_Press/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leverage_Shoulder_Press/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Leverage_Shoulder_Press",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 4,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 120
+          },
+          "weightKg": null
+        },
+        {
+          "id": "lateral_raise",
+          "name": "Подъём рук в стороны в тренажёре",
+          "nameEn": "Machine Lateral Raise",
+          "primaryMuscles": [
+            "Средние дельты"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "Поднимай руки примерно до уровня плеч.",
+          "imageUrl": "https://gymfitclub.ir/public/images/articles/index/elevation-laterale-machine.webp",
+          "imageSourceUrl": "https://gymfitclub.ir/articles/showarticle/205",
+          "imageType": "illustration",
+          "source": "custom",
+          "order": 5,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_2c67a968a2d923a29d3d",
+          "name": "Разгибание рук с канатом на верхнем блоке",
+          "nameEn": "Triceps Pushdown - Rope Attachment",
+          "primaryMuscles": [
+            "Трицепс"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "cable",
+          "technique": "1. Прикрепите веревку к высокому блоку и возьмитесь нейтральным хватом (ладони обращены друг к другу).\n\n2. Стоя прямо, с прямым туловищем и очень небольшим наклоном вперед, поднесите плечи близко к телу и перпендикулярно полу. Предплечья должны быть направлены вверх в сторону блока, когда они удерживают веревку ладонями друг к другу. Это ваша исходная позиция.\n\n3. Используя трицепс, опустите скакалку вниз, поднося каждую сторону скакалки к бедрам. В конце движения руки полностью выпрямлены и перпендикулярны полу. Плечи рук всегда должны оставаться неподвижными рядом с туловищем, и только предплечья должны двигаться. Выдохните, выполняя это движение.\n\n4. Задержав веревку на секунду в сжатом положении, медленно поднимите ее к исходной точке. Вдохните, выполняя этот шаг.\n\n5. Повторите рекомендуемое количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Triceps_Pushdown_-_Rope_Attachment/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Triceps_Pushdown_-_Rope_Attachment",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 6,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_02bba023c04d20f890cf",
+          "name": "Французский жим с гантелями лёжа",
+          "nameEn": "Lying Dumbbell Tricep Extension",
+          "primaryMuscles": [
+            "Трицепс"
+          ],
+          "secondaryMuscles": [
+            "Грудь",
+            "Плечи"
+          ],
+          "equipment": "dumbbell",
+          "technique": "1. Лягте на ровную скамью, держа две гантели прямо перед собой. Ваши руки должны быть полностью выпрямлены под углом 90 градусов от туловища и пола. Ладони должны быть обращены внутрь, а локти согнуты. Это исходное положение.\n\n2. Вдыхая и удерживая плечи неподвижными с локтями, медленно опускайте вес, пока гантели не окажутся возле ваших ушей.\n\n3. В этот момент, удерживая локти и плечи неподвижными, используйте трицепсы, чтобы вернуть вес в исходное положение на выдохе.\n\n4. Повторите рекомендованное количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Dumbbell_Tricep_Extension/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Lying_Dumbbell_Tricep_Extension/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Lying_Dumbbell_Tricep_Extension",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 7,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        }
+      ],
+      "id": "PUSH",
+      "name": "Грудь и плечи"
+    },
+    {
+      "day": 2,
+      "type": "PULL",
+      "weekday": "wednesday",
+      "muscleGroups": [
+        "Спина",
+        "Задние дельты",
+        "Бицепс"
+      ],
+      "workingSets": 18,
+      "exercises": [
+        {
+          "id": "free-db_74c916bbc1e7f765a5c3",
+          "name": "Тяга верхнего блока с параллельной рукоятью",
+          "nameEn": "V-Bar Pulldown",
+          "primaryMuscles": [
+            "Широчайшие"
+          ],
+          "secondaryMuscles": [
+            "Бицепс",
+            "Спина",
+            "Плечи"
+          ],
+          "equipment": "cable",
+          "technique": "1. Сядьте на тренажер с V-образной штангой, прикрепленной к верхнему шкиву.\n\n2. Отрегулируйте наколенники тренажера по своему росту. Эти подушечки предотвратят подъем вашего тела из-за сопротивления, прикрепленного к перекладине.\n\n3. Возьмитесь за V-образную перекладину ладонями друг к другу (нейтральный хват). Вытяните грудь вперед и слегка откиньтесь назад (около 30 градусов), чтобы лучше задействовать широчайшие. Это будет ваша исходная позиция.\n\n4. Используя широчайшие, потяните штангу вниз, одновременно сжимая лопатки. Продолжайте, пока ваша грудь почти не коснется V-образной перекладины. Выдохните, выполняя это движение. Совет: держите туловище неподвижным на протяжении всего движения.\n\n5. После секундной задержки в сокращенном положении медленно верните штангу в исходное положение на вдохе.\n\n6. Повторите заданное количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/V-Bar_Pulldown/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "V-Bar_Pulldown",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 1,
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "chest_supported_row",
+          "name": "Горизонтальная тяга с упором грудью",
+          "nameEn": "Chest Supported Row",
+          "primaryMuscles": [
+            "Широчайшие",
+            "Ромбовидные",
+            "Трапеции"
+          ],
+          "secondaryMuscles": [
+            "Бицепс"
+          ],
+          "equipment": "machine",
+          "technique": "Предпочтительно сидя с упором грудью; фото показывает наклонный вариант с опорой.",
+          "imageUrl": "https://titan.fitness/cdn/shop/files/402013_04.jpg?v=1757433145&width=1946",
+          "imageSourceUrl": "https://titan.fitness/products/titan-series-chest-supported-row",
+          "imageType": "photo",
+          "imageNote": "На фото наклонный вариант с упором грудью, в плане предпочтителен сидячий.",
+          "referenceUrl": "https://www.acefitness.org/resources/everyone/exercise-library/168/seated-row/",
+          "source": "custom",
+          "order": 2,
+          "sets": 3,
+          "reps": {
+            "min": 8,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_703c6969029016d1f6cb",
+          "name": "Тяга верхнего блока прямыми руками",
+          "nameEn": "Straight-Arm Pulldown",
+          "primaryMuscles": [
+            "Широчайшие"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "cable",
+          "technique": "1. Вы начнете с того, что возьмете широкую перекладину с верхнего блока тягового тренажера и воспользуетесь пронированным хватом шире ширины плеч (ладонями вниз). Сделайте шаг назад на два фута или около того.\n\n2. Наклоните туловище вперед в талии примерно на 30 градусов, полностью вытянув руки перед собой и слегка согнув локти. Если ваши руки не полностью выпрямлены, вам нужно отойти немного назад, пока они не выпрямятся. Как только ваши руки полностью вытянуты и туловище слегка согнуто в талии, напрягите широчайшие, и вы готовы приступить к выполнению упражнения.\n\n3. Удерживая руки прямыми, потяните штангу вниз, напрягая широчайшие мышцы, пока руки не окажутся рядом с бедрами. Выдохните, выполняя этот шаг.\n\n4. Удерживая руки прямыми, вернитесь в исходное положение на вдохе.\n\n5. Повторите рекомендуемое количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Pulldown/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Straight-Arm_Pulldown/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Straight-Arm_Pulldown",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 3,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_10686839d92628e5072b",
+          "name": "Обратные разведения в тренажёре",
+          "nameEn": "Reverse Machine Flyes",
+          "primaryMuscles": [
+            "Плечи"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Отрегулируйте ручки так, чтобы они были полностью отведены назад. Выберите подходящий вес и отрегулируйте высоту сиденья так, чтобы ручки находились на уровне плеч. Возьмитесь за ручки руками внутрь. Это будет ваша исходная позиция.\n\n2. Полукруговым движением вытяните руки в стороны и назад, напрягая задние дельты.\n\n3. На протяжении всего движения держите руки слегка согнутыми, все движение приходится на плечевой сустав.\n\n4. Сделайте паузу в конце движения и медленно верните вес в исходное положение.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Machine_Flyes/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Reverse_Machine_Flyes/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Reverse_Machine_Flyes",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 4,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_3b839f7cfdc8f374232a",
+          "name": "Сгибание рук в тренажёре на скамье Скотта",
+          "nameEn": "Machine Preacher Curls",
+          "primaryMuscles": [
+            "Бицепс"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Сядьте на тренажер для сгибаний рук со скамьей Скотта и выберите вес.\n\n2. Поместите тыльную сторону плеч (трицепсов) на поставляемую в комплекте подставку для рук скамейки Скотта и возьмитесь за рукоятки хватом снизу (ладонями вверх). Совет: следите за тем, чтобы, когда вы кладете руки на подушку, локти оставались прижатыми. Это будет ваше исходное положение.\n\n3. Теперь поднимите ручки на выдохе и сократите бицепсы. В верхней позиции убедитесь, что вы удерживаете сокращение в течение секунды. Совет: Двигаться должны только предплечья. Плечи должны всегда оставаться неподвижными и лежать на подушке.\n\n4. На вдохе медленно опустите рукоятки обратно в исходное положение.\n\n5. Повторите рекомендуемое количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Preacher_Curls/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Machine_Preacher_Curls/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Machine_Preacher_Curls",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 5,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "seated_hammer_curl",
+          "name": "Молотковые сгибания с гантелями сидя",
+          "nameEn": "Seated Hammer Curl",
+          "primaryMuscles": [
+            "Бицепс",
+            "Брахиалис"
+          ],
+          "secondaryMuscles": [
+            "Предплечья"
+          ],
+          "equipment": "dumbbell",
+          "technique": "Ладони друг к другу, корпус неподвижен.",
+          "imageUrl": "https://www.aarp.org/content/dam/aarp/health/healthy-living/2022/12/1140-seated-hammer-curls.jpg",
+          "imageSourceUrl": "https://www.aarp.org/health/healthy-living/best-arm-workouts-for-strength/",
+          "imageType": "illustration",
+          "source": "custom",
+          "order": 6,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        }
+      ],
+      "id": "PULL",
+      "name": "Спина"
+    },
+    {
+      "day": 3,
+      "type": "LEGS",
+      "weekday": "friday",
+      "muscleGroups": [
+        "Ноги",
+        "Ягодицы",
+        "Икры",
+        "Кор"
+      ],
+      "workingSets": 18,
+      "exercises": [
+        {
+          "id": "free-db_1dadc0f42f95cdc8f850",
+          "name": "Жим ногами",
+          "nameEn": "Leg Press",
+          "primaryMuscles": [
+            "Квадрицепсы"
+          ],
+          "secondaryMuscles": [
+            "Икры",
+            "Ягодицы",
+            "Задняя поверхность бедра"
+          ],
+          "equipment": "machine",
+          "technique": "1. Используя тренажер для жима ногами, сядьте на тренажер и поставьте ноги на платформу прямо перед собой на средней (ширине плеч) стойке. (Примечание: для целей данного обсуждения мы будем использовать описанную выше среднюю стойку, которая направлена на общее развитие; однако вы можете выбрать любую из трех позиций, описанных в разделе «Положение ног»).\n\n2. Опустите поручни безопасности, удерживающие платформу с грузом на месте, и полностью прижмите платформу вверх, пока ваши ноги полностью не выпрямятся перед собой. Совет: убедитесь, что вы не сгибаете колени. Ваше туловище и ноги должны составлять идеальный угол в 90 градусов. Это будет ваша исходная позиция.\n\n3. На вдохе медленно опускайте платформу, пока верхняя и нижняя части ног не образуют угол 90 градусов.\n\n4. Отталкиваясь преимущественно пятками ног и используя квадрицепсы, вернитесь в исходное положение на выдохе.\n\n5. Повторите рекомендуемое количество повторений и по окончании убедитесь, что булавки правильно зафиксированы. Вы не хотите, чтобы платформа упала на вас полностью загруженной.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Press/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Leg_Press",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 1,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 12,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "glute_drive",
+          "name": "Ягодичный мост в тренажёре",
+          "nameEn": "Glute Drive",
+          "primaryMuscles": [
+            "Ягодицы"
+          ],
+          "secondaryMuscles": [
+            "Задняя поверхность бедра"
+          ],
+          "equipment": "machine",
+          "technique": "Не переразгибай поясницу в верхней точке.",
+          "imageUrl": "https://cdn.shopify.com/s/files/1/0615/0147/2942/files/Nautilus-Glute-Drive-with-user_4e7bc835-3227-41a6-8991-3217bd971c06_1024x1024.png?v=1718539692",
+          "imageSourceUrl": "https://trainingstation.co.uk/products/nautilus-glute-drive",
+          "imageType": "photo",
+          "source": "custom",
+          "order": 2,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 120,
+            "max": 180
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_f6ac64a8914a60583522",
+          "name": "Сгибание ног в тренажёре сидя",
+          "nameEn": "Seated Leg Curl",
+          "primaryMuscles": [
+            "Задняя поверхность бедра"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Отрегулируйте рычаг машины по своему росту и сядьте на машину, прижавшись спиной к опорной подушке для спины.\n\n2. Поместите заднюю часть голени поверх мягкого рычага (всего на несколько дюймов под икры) и закрепите набедренную подушечку на бедрах, чуть выше колен. Затем возьмитесь за боковые ручки тренажера и направьте пальцы ног прямо (или вы также можете использовать любую из двух других позиций) и убедитесь, что ноги полностью выпрямлены прямо перед вами. Это будет ваша исходная позиция.\n\n3. На выдохе потяните рычаг тренажера как можно дальше к задней части бедер, сгибая колени. Всегда держите туловище неподвижным. Задержитесь в сокращенном положении на секунду.\n\n4. Медленно вернитесь в исходное положение на вдохе.\n\n5. Повторите рекомендуемое количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Leg_Curl/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Seated_Leg_Curl",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 3,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_0482edbd24bd9d2252cd",
+          "name": "Разгибание ног в тренажёре",
+          "nameEn": "Leg Extensions",
+          "primaryMuscles": [
+            "Квадрицепсы"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Для этого упражнения вам понадобится тренажер для разгибания ног. Сначала выберите свой вес и сядьте на тренажер, положив ноги под подушку (ступни направлены вперед), а руки держатся за боковые перекладины. Это будет ваша исходная позиция. Совет: вам нужно будет отрегулировать подушечку так, чтобы она прилегала к голени (чуть выше ступней). Также убедитесь, что ваши ноги образуют угол 90 градусов между голенью и верхней частью ноги. Если угол меньше 90 градусов, это означает, что колено находится над пальцами ног, что, в свою очередь, создает чрезмерную нагрузку на коленный сустав. Если тренажер устроен таким образом, либо поищите другой тренажер, либо просто убедитесь, что в начале выполнения упражнения вы перестанете опускаться, как только достигнете угла в 90 градусов.\n\n2. Используя квадрицепсы, максимально выпрямите ноги на выдохе. Убедитесь, что остальная часть тела остается неподвижной на сиденье. Сделайте секундную паузу в сокращенном положении.\n\n3. На вдохе медленно опустите вес обратно в исходное положение, следя за тем, чтобы угол не превышал предел в 90 градусов.\n\n4. Повторите рекомендованное количество раз.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Leg_Extensions/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Leg_Extensions",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 4,
+          "sets": 3,
+          "reps": {
+            "min": 12,
+            "max": 15,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 90,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_be580e662874263480a4",
+          "name": "Подъём на носки сидя",
+          "nameEn": "Seated Calf Raise",
+          "primaryMuscles": [
+            "Икры"
+          ],
+          "secondaryMuscles": [],
+          "equipment": "machine",
+          "technique": "1. Сядьте на тренажер и поместите пальцы ног на нижнюю часть платформы так, чтобы пятки выдвинулись наружу. Выберите положение пальцев ног по вашему выбору (вперед, внутрь или наружу), как указано в начале этой главы.\n\n2. Поместите нижнюю часть бедер под накладку рычага, которую необходимо отрегулировать в соответствии с высотой ваших бедер. Теперь положите руки на подушечку рычага, чтобы он не соскользнул вперед.\n\n3. Слегка поднимите рычаг, подняв пятки вверх, и отпустите предохранительную планку. Это будет ваша исходная позиция.\n\n4. Медленно опустите пятки, сгибая лодыжки, пока икры полностью не выпрямятся. Вдохните, выполняя это движение.\n\n5. Поднимите пятки, вытягивая лодыжки как можно выше, сжимая икры и выдыхая. Удерживайте верхнее сокращение на секунду.\n\n6. Повторите рекомендованное количество повторений.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Calf_Raise/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Seated_Calf_Raise/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Seated_Calf_Raise",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 5,
+          "sets": 3,
+          "reps": {
+            "min": 15,
+            "max": 20,
+            "perSide": false
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null
+        },
+        {
+          "id": "free-db_69ae42775a3de4c53f87",
+          "name": "Жим Паллофа",
+          "nameEn": "Pallof Press",
+          "primaryMuscles": [
+            "Пресс"
+          ],
+          "secondaryMuscles": [
+            "Грудь",
+            "Плечи",
+            "Трицепс"
+          ],
+          "equipment": "cable",
+          "technique": "1. Подсоедините стандартную ручку к вышке и, если возможно, расположите трос на высоте плеч. В противном случае достаточно низкого шкива.\n\n2. Повернув бок к тросу, возьмитесь за ручку обеими руками и отойдите от вышки. Вы должны находиться примерно на расстоянии вытянутой руки от шкива, при этом груз должен быть натянут на трос.\n\n3. Поставив ноги на ширине плеч и слегка согнув колени, прижмите трос к середине груди. Это будет ваша исходная позиция.\n\n4. Отведите трос от груди, полностью выпрямив обе руки. Ваше ядро должно быть напряженным и задействованным.\n\n5. Удерживайте повторение в течение нескольких секунд, прежде чем вернуться в исходное положение.\n\n6. По завершении подхода повторите, повернувшись в другую сторону.",
+          "imageUrl": "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/0.jpg",
+          "imageSourceUrl": "https://github.com/yuhonas/free-exercise-db",
+          "additionalImageUrls": [
+            "https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/Pallof_Press/1.jpg"
+          ],
+          "source": "free-exercise-db",
+          "sourceId": "Pallof_Press",
+          "license": "Unlicense",
+          "category": "strength",
+          "order": 6,
+          "sets": 3,
+          "reps": {
+            "min": 10,
+            "max": 15,
+            "perSide": true
+          },
+          "restSeconds": {
+            "min": 60,
+            "max": 90
+          },
+          "weightKg": null
+        }
+      ],
+      "id": "LEGS",
+      "name": "Ноги"
+    }
+  ],
+  "version": 1
+}

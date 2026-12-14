@@ -8,7 +8,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 390, "height": 844})
     initial_plan = context.request.get(BASE + "/api/v1/plan").json()
-    assert initial_plan["version"] == 2
+    assert initial_plan["version"] == 1
     assert context.request.get(BASE + "/api/v1/workouts").json() == []
     page = context.new_page()
     errors = []
@@ -71,6 +71,6 @@ with sync_playwright() as p:
         assert page.evaluate("document.documentElement.scrollWidth <= window.innerWidth")
     assert not errors, errors
     print(
-        "Editor smoke: catalog replacement, custom exercise, day order, failed save/retry, reload, old workout snapshot and mobile widths OK"
+        "Editor smoke: catalog replacement, custom exercise, day order, failed save/retry, reload, saved workout snapshot and mobile widths OK"
     )
     browser.close()

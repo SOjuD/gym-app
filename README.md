@@ -1,7 +1,7 @@
 # Trainings · Sweet Home (MVP)
 
-A mobile React/TypeScript PWA with FastAPI and SQLite. The original
-`workout_plan.json` includes 19 exercises and 57 working sets.
+A mobile React/TypeScript PWA with FastAPI and SQLite. The current
+`data/initial_plan.json` selects 19 exercises and 57 working sets.
 
 ## Working with an AI agent
 
@@ -24,8 +24,8 @@ current, and run `make check` before completing a task.
   queue, editor state, catalog search, and custom exercise creation.
 - `frontend/src/lib/` contains local storage, formatting, and plan operations.
 - `frontend/src/types.ts` contains data contracts only. HTTP requests live in
-  `lib/api.ts`, legacy plan normalization in `lib/plan.ts`, ID generation in
-  `lib/identifiers.ts`, and set defaults/completion in `lib/workout.ts`.
+  `lib/api.ts`, ID generation in `lib/identifiers.ts`, and set defaults/completion
+  in `lib/workout.ts`.
 
 The draft, timer, and sync queue live at application scope, so switching screens
 or opening the editor does not reset them. Editor and catalog state lasts only
@@ -39,28 +39,33 @@ while those views are open.
 - `backend/store.py` initializes storage and manages immutable plan versions,
   workout persistence, and historical day snapshots.
 - `backend/catalog.py` validates and imports local exercise snapshots. Imports are
-  idempotent and validate the entire snapshot before writing. A one-time migration
-  fills missing imported descriptions without overwriting existing text or history.
-  Catalog search, filtering, and filter metadata also live in this module.
+  idempotent and validate the entire snapshot before writing. Catalog search,
+  filtering, and filter metadata also live in this module.
 - `backend/llm.py` provides the optional AI boundary; core workflows make no
   external model calls.
 - `backend/healthcheck.py` checks the plan API and database access for Docker.
 
-Database access starts with `BEGIN IMMEDIATE` so migrations, plan activation, and
-workout submissions serialize across worker processes. Old clients without a
-plan version are validated against immutable version 1, preserving queued workouts
-created before the editor was introduced.
+Database access starts with `BEGIN IMMEDIATE` so initialization, plan activation,
+and workout submissions serialize across worker processes. Every workout requires
+an explicit `planVersion`; the server validates its exercise IDs against that
+saved plan version and stores the corresponding day snapshot.
 
-Before the catalog transition changes an existing database, a separate read-only
-SQLite connection creates a verified backup in the data directory's `backups/`
-folder while the application holds the write reservation. Backup failure stops
-initialization without changing data. The transition runs once in the transaction:
-15 original exercises become imported entries and four remain custom exercises.
-It creates a new active plan version while retaining all existing versions,
-workout payloads, and snapshots. Fresh databases retain seed version 1 for legacy
-clients and start with the migrated version 2. See
-[the catalog transition notes](data/EXERCISE_CATALOG_SOURCE.md#original-exercise-transition)
-for the reviewed mapping and backup recovery instructions.
+Fresh databases import the catalog and load `data/initial_plan.json` directly as
+plan version 1. This file already contains current exercise IDs and metadata,
+including four custom variants. Existing plans are never regenerated. The original
+`data/workout_plan.json` remains an unchanged archival file and is not loaded or
+packaged by the application.
+
+The application supports the current data format only. It contains no migration
+commands, old-ID lookup tables, format converters, missing-version defaults, or
+old browser-state recovery. Existing databases must contain current exercise IDs,
+explicit workout plan versions, and complete saved day snapshots before deployment.
+Old unsynchronized browser drafts and queues must be synchronized using the
+previous application release before updating; they are not converted or deleted
+automatically. Restore older backups with their matching application release.
+The home server was updated to this format on 2026-12-14 after verified backups.
+See [the deployment record](docs/HOME_SERVER.md) for the verification and rollback
+artifacts. One-off maintenance tools are not part of the application or its image.
 
 ## Reading the main workflows
 
@@ -70,8 +75,9 @@ while screens change, preserving drafts, the sync queue, and the rest timer.
 
 For a workout, follow `useWorkoutSession` from `start` to `getSet`, `toggleSet`,
 and `finish`. `getDefaultSet` selects the first matching historical set in the
-existing history order, matching the exercise ID or its server-managed
-`previousExerciseIds`; a missing weight falls back to the exercise target.
+existing history order by exercise ID; a missing weight falls back to the exercise
+target. Cached plans, drafts, history, and queued workouts are read in their
+current format without conversion.
 `collectCompletedSets` visits exercises and their planned set numbers in order,
 includes completed sets only, and keeps an empty weight as `null`. The hook queues
 the result through `useWorkoutHistory`, which removes each pending entry only
@@ -81,8 +87,8 @@ For plan editing, follow `usePlanEditor` through validation and the API request 
 `update_plan` in `backend/main.py`. The route checks the current version;
 `build_plan` and `build_day` resolve catalog entries and derive totals;
 `insert_plan` writes the immutable result within the same transaction. The seed
-file is never rewritten. History reads saved day snapshots, falling back to the
-referenced plan version for legacy records.
+file is never rewritten. History reads saved day snapshots and does not resolve
+names from the current plan or reconstruct missing snapshots.
 
 The service worker separates shell installation, old-cache cleanup, background
 cache writes, and network-first requests with a cache fallback. API requests bypass
@@ -156,7 +162,7 @@ copy in `backups/` within the same volume. This is not an external backup; old c
 are not removed automatically. Deployment never runs `down -v` or removes volumes.
 It also compares storage mounts and stops if the new configuration points to a
 different volume or directory. After startup, it waits for the plan API, including
-database access and migrations. On failure it exits with an error and recent logs;
+database access and initialization. On failure it exits with an error and recent logs;
 there is no automatic application or database rollback.
 
 Use `make status` to inspect the server container and `make logs` to read its last
@@ -226,7 +232,7 @@ access through the VPN/proxy, including the API.
   an authorized endpoint before use. AI coaching, explicit data-transfer consent,
   and validated proposals are future work. Do not send personal or sensitive
   corporate data to an external model without permission.
-- SQLite stores the active plan; `data/workout_plan.json` is the immutable seed.
+- SQLite stores the active plan; `data/initial_plan.json` is the current seed.
   `GET/PUT /api/v1/plan` reads/saves the plan; `GET /api/v1/plans/{version}` returns
   an immutable version. PUT requires the current `version`, creates a new version
   atomically, and returns 409 on a concurrent update. Cancelling the editor does
@@ -235,9 +241,8 @@ access through the VPN/proxy, including the API.
   catalog; `GET /api/v1/exercises/filters` returns filters;
   `POST /api/v1/exercises` creates a custom exercise with a server-assigned ID.
 - An active workout keeps `planVersion` and a day snapshot in its local draft.
-  The server validates results against that version regardless of the current
-  plan. Legacy queue entries without a version use version 1. History uses saved
-  names. If the last completed day is removed, HA suggests the first day of the
+  The server requires that version and validates results against it regardless of
+  the current plan. History uses saved names. If the last completed day is removed, HA suggests the first day of the
   new cycle. Server-side active sessions, general plan import, IndexedDB,
   authentication, and analytics remain future work.
 
@@ -272,8 +277,8 @@ and generated output. Prettier, Oxlint, and Ruff versions are pinned.
 
 Frontend unit tests in `frontend/tests/workout.test.js` use Node's built-in test
 runner and TypeScript type stripping, with no additional test framework. They cover
-legacy plan normalization, existing plan preservation, previous-weight defaults,
-completion payloads, exercise replacement, and API error messages. Run them with
+previous-weight defaults, completion payloads, exercise replacement, and API error
+messages. Run them with
 `npm --prefix frontend test`.
 
 To run the backend tests and frontend build separately:
@@ -294,9 +299,8 @@ script in another terminal. Set `TRAININGS_TEST_URL` to use a port other than 80
 | Script | Example server command | Coverage |
 | --- | --- | --- |
 | `python tests/smoke.py` | `TRAININGS_DATA=/tmp/trainings-test uvicorn backend.main:app` | Offline reload, draft, completion, and synchronization; creates a demonstration workout. |
-| `python tests/smoke_editor.py` | `TRAININGS_DATA=/tmp/trainings-editor-test uvicorn backend.main:app` | Replacement, custom exercise, day order, failed save/retry, restoring an old workout snapshot, history, and widths of 320/390/430px. |
+| `python tests/smoke_editor.py` | `TRAININGS_DATA=/tmp/trainings-editor-test uvicorn backend.main:app` | Replacement, custom exercise, day order, failed save/retry, restoring a saved workout snapshot, history, and widths of 320/390/430px. |
 | `python tests/smoke_workflows.py` | `TRAININGS_DATA=/tmp/trainings-workflows-test uvicorn backend.main:app` | Day disclosure after reordering, field retention, validation, catalog, cancellation, draft/timer restoration, history export, and mobile widths. |
-| `python tests/smoke_catalog_transition.py` | `TRAININGS_DATA=/tmp/trainings-transition-test uvicorn backend.main:app` | Restore a legacy draft and queue, preserve historical snapshots and retries, and reuse legacy weights in the migrated plan. |
 
 Use a new empty directory for each run; the paths above are examples, not directories
 that the scripts automatically reset.

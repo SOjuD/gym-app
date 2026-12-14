@@ -15,7 +15,7 @@ export function App() {
   const [message, setMessage] = useState('');
   const { plan, acceptPlan, refreshPlan } = usePlan(setMessage);
   const history = useWorkoutHistory(setMessage);
-  const session = useWorkoutSession(history.workouts, history.enqueue, setMessage);
+  const session = useWorkoutSession(history.workouts, history.enqueue);
   const [selectedDayId, setSelectedDayId] = useState(() => session.draft?.day ?? 'PUSH');
   const [tab, setTab] = useState<AppTab>(() => (session.draft ? 'workout' : 'plan'));
   const [expandedExerciseIds, setExpandedExerciseIds] = useState<string[]>([]);
@@ -97,7 +97,6 @@ export function App() {
   } else if (tab === 'history') {
     content = (
       <HistoryView
-        plan={plan}
         workouts={history.workouts}
         pending={history.pending}
         onSync={() => void history.sync()}

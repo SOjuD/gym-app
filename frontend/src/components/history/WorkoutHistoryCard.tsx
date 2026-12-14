@@ -1,16 +1,13 @@
-import type { Plan, Workout } from '../../types';
+import type { Workout } from '../../types';
 import { formatDate } from '../../lib/format';
 
-type Props = { workout: Workout; plan: Plan; pending: boolean };
+type Props = { workout: Workout; pending: boolean };
 
-export function WorkoutHistoryCard({ workout, plan, pending }: Props) {
+export function WorkoutHistoryCard({ workout, pending }: Props) {
   return (
     <article className="exercise workout">
       <h3>
-        {workout.daySnapshot?.name ??
-          plan.days.find((day) => day.id === workout.day)?.name ??
-          'Тренировка'}{' '}
-        <small>{formatDate(workout.completedAt)}</small>
+        {workout.daySnapshot.name} <small>{formatDate(workout.completedAt)}</small>
       </h3>
       <p>
         {workout.sets.length} подходов {pending && '· ожидает отправки'}
@@ -19,12 +16,8 @@ export function WorkoutHistoryCard({ workout, plan, pending }: Props) {
         <summary>Результаты</summary>
         {workout.sets.map((set) => (
           <p key={set.exerciseId + set.number}>
-            {workout.daySnapshot?.exercises.find((exercise) => exercise.id === set.exerciseId)
-              ?.name ??
-              plan.days
-                .flatMap((day) => day.exercises)
-                .find((exercise) => exercise.id === set.exerciseId)?.name ??
-              'Упражнение из прежнего плана'}{' '}
+            {workout.daySnapshot.exercises.find((exercise) => exercise.id === set.exerciseId)
+              ?.name ?? 'Упражнение'}{' '}
             · {set.number}: {set.weight ?? '—'} кг × {set.reps}
           </p>
         ))}

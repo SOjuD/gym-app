@@ -11,17 +11,17 @@ type Props = {
 
 export function WorkoutView({ session, onChooseDay, onFinish, onCancel }: Props) {
   const { draft, done, timer } = session;
-  const active = draft?.daySnapshot;
-  if (!draft || !active) {
+  if (!draft) {
     return (
       <section className="hero">
-        <h1>{draft ? 'Восстановление тренировки' : 'Нет активной тренировки'}</h1>
+        <h1>Нет активной тренировки</h1>
         <button className="primary" onClick={onChooseDay}>
           Выбрать день
         </button>
       </section>
     );
   }
+  const active = draft.daySnapshot;
   return (
     <>
       <section className="hero">

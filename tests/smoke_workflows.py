@@ -11,7 +11,7 @@ with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 390, "height": 844})
     initial_plan = context.request.get(BASE + "/api/v1/plan").json()
-    assert initial_plan["version"] == 2
+    assert initial_plan["version"] == 1
     first_exercise_name = initial_plan["days"][0]["exercises"][0]["name"]
     assert context.request.get(BASE + "/api/v1/workouts").json() == []
     page = context.new_page()

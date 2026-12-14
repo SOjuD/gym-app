@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import type { Workout } from '../types';
-import { read, readWorkouts, write } from '../lib/storage';
+import { read, write } from '../lib/storage';
 
 export function useWorkoutHistory(onMessage: (message: string) => void) {
-  const [history, setHistory] = useState<Workout[]>(() => readWorkouts('history'));
-  const [pending, setPending] = useState<Workout[]>(() => readWorkouts('pending'));
+  const [history, setHistory] = useState<Workout[]>(() => read<Workout[]>('history', []));
+  const [pending, setPending] = useState<Workout[]>(() => read<Workout[]>('pending', []));
   const [online, setOnline] = useState(navigator.onLine);
 
   const sync = useCallback(async () => {

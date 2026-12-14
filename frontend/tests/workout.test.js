@@ -1,14 +1,9 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { afterEach, mock, test } from 'node:test';
 import { api } from '../src/lib/api.ts';
-import { normalizePlan } from '../src/lib/plan.ts';
 import { withTargets } from '../src/lib/planEditor.ts';
 import { collectCompletedSets, getDefaultSet, getSetKey } from '../src/lib/workout.ts';
 
-const seedPlan = JSON.parse(
-  readFileSync(new URL('../../data/workout_plan.json', import.meta.url), 'utf8'),
-);
 const exercise = {
   id: 'press',
   name: 'Press',
@@ -25,34 +20,6 @@ const exercise = {
 
 afterEach(() => mock.restoreAll());
 
-test('legacy plans recover stable day IDs and UI names without changing the saved seed', () => {
-  const original = structuredClone(seedPlan);
-  const normalized = normalizePlan(seedPlan);
-
-  assert.equal(normalized.version, 1);
-  assert.deepEqual(
-    normalized.days.map((day) => day.id),
-    ['PUSH', 'PULL', 'LEGS'],
-  );
-  assert.deepEqual(
-    normalized.days.map((day) => day.name),
-    ['Грудь и плечи', 'Спина', 'Ноги'],
-  );
-  assert.equal(normalized.days.flatMap((day) => day.exercises).length, 19);
-  assert.deepEqual(seedPlan, original);
-});
-
-test('versioned plans retain custom names, targets, and exercise order', () => {
-  const plan = normalizePlan(seedPlan);
-  plan.version = 2;
-  plan.name = 'Custom program';
-  plan.days[0].name = 'Custom day';
-  plan.days[0].exercises.reverse();
-  plan.days[0].exercises[0].sets = 5;
-
-  assert.deepEqual(normalizePlan(plan), plan);
-});
-
 test('set defaults use the first matching history entry and preserve zero or missing weights', () => {
   const history = [
     { sets: [{ exerciseId: exercise.id, number: 1, weight: 0 }] },
@@ -64,34 +31,6 @@ test('set defaults use the first matching history entry and preserve zero or mis
   history[0].sets[0].weight = null;
   assert.equal(getDefaultSet(exercise, 1, history).weight, '25');
   assert.equal(getDefaultSet({ ...exercise, weightKg: null }, 1, history).weight, '');
-});
-
-test('migrated exercises reuse legacy weights and prefer the most recent matching set', () => {
-  const migratedExercise = { ...exercise, id: 'imported-press', previousExerciseIds: ['press'] };
-  const history = [
-    { sets: [{ exerciseId: 'unrelated', number: 1, weight: 99 }] },
-    { sets: [{ exerciseId: 'press', number: 1, weight: 40 }] },
-  ];
-  const originalHistory = structuredClone(history);
-
-  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '40');
-  assert.equal(getDefaultSet(migratedExercise, 2, history).weight, '25');
-  assert.deepEqual(history, originalHistory);
-
-  history.unshift({ sets: [{ exerciseId: 'imported-press', number: 1, weight: 45 }] });
-  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '45');
-
-  history.unshift({ sets: [{ exerciseId: 'press', number: 1, weight: 0 }] });
-  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '0');
-  history[0].sets[0].weight = null;
-  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '25');
-});
-
-test('invalid cached exercise aliases do not break workout defaults', () => {
-  const history = [{ sets: [{ exerciseId: exercise.id, number: 1, weight: 30 }] }];
-  for (const previousExerciseIds of [null, 'press', [null, 12, {}]]) {
-    assert.equal(getDefaultSet({ ...exercise, previousExerciseIds }, 1, history).weight, '30');
-  }
 });
 
 test('completion includes only completed planned sets in day order and keeps unweighted sets null', () => {

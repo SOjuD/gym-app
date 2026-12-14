@@ -5,17 +5,9 @@ export function getSetKey(exerciseId: string, setNumber: number): string {
 }
 
 export function getDefaultSet(exercise: Exercise, setNumber: number, history: Workout[]): DraftSet {
-  const historicalExerciseIds = new Set([exercise.id]);
-  if (Array.isArray(exercise.previousExerciseIds)) {
-    for (const previousId of exercise.previousExerciseIds) {
-      if (typeof previousId === 'string') {
-        historicalExerciseIds.add(previousId);
-      }
-    }
-  }
   const previousSet = history
     .flatMap((workout) => workout.sets)
-    .find((result) => historicalExerciseIds.has(result.exerciseId) && result.number === setNumber);
+    .find((result) => result.exerciseId === exercise.id && result.number === setNumber);
 
   return {
     weight: String(previousSet?.weight ?? exercise.weightKg ?? ''),

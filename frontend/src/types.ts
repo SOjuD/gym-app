@@ -11,7 +11,6 @@ export type ExerciseInfo = {
   imageSourceUrl?: string;
   imageNote?: string;
   source?: string;
-  previousExerciseIds?: string[];
   additionalImageUrls?: string[];
 };
 export type Exercise = ExerciseInfo & {
@@ -48,8 +47,8 @@ export type DraftSet = { weight: string; reps: string; done: boolean };
 export type Workout = {
   id: string;
   day: string;
-  planVersion?: number;
-  daySnapshot?: Day;
+  planVersion: number;
+  daySnapshot: Day;
   startedAt: string;
   completedAt: string;
   sets: WorkoutSetResult[];
@@ -58,15 +57,9 @@ export type Workout = {
 export type Draft = {
   id: string;
   day: string;
-  planVersion?: number;
-  daySnapshot?: Day;
+  planVersion: number;
+  daySnapshot: Day;
   startedAt: string;
   sets: Record<string, DraftSet>;
   feedback: string;
-};
-
-export type StoredDay = Omit<Day, 'id' | 'name'> & { id?: string; name?: string };
-export type StoredPlan = Omit<Plan, 'version' | 'days'> & {
-  version?: number;
-  days: StoredDay[];
 };

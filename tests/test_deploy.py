@@ -128,7 +128,7 @@ class TestDeployment(unittest.TestCase):
                 "backend/.env": "backend secret",
                 "data/trainings.sqlite3": "personal history",
                 "data/trainings.sqlite3-wal": "pending writes",
-                "data/workout_plan.json": "old seed",
+                "data/initial_plan.json": "old seed",
                 "data/backups/history.sqlite3": "backup",
                 "frontend/node_modules/package/index.js": "dependency",
                 "frontend/src/obsolete.ts": "old code",
@@ -143,7 +143,7 @@ class TestDeployment(unittest.TestCase):
                 ".env.example": "new example",
                 "compose.yaml": 'ports: ["127.0.0.1:8000:8000"]',
                 "backend/main.py": "new code",
-                "data/workout_plan.json": "new seed",
+                "data/initial_plan.json": "new seed",
                 "frontend/src/main.ts": "new code",
                 "scripts/server.sh": "new launcher",
             }.items():
@@ -167,11 +167,16 @@ class TestDeployment(unittest.TestCase):
             for name, value in files.items():
                 if name in ("backend/obsolete.py", "frontend/src/obsolete.ts"):
                     self.assertFalse((target / name).exists())
-                elif name not in (".env.example", "backend/main.py", "data/workout_plan.json"):
+                elif name not in (
+                    ".env.example",
+                    "backend/main.py",
+                    "data/initial_plan.json",
+                ):
                     self.assertEqual((target / name).read_text(), value)
             self.assertEqual((target / ".env.example").read_text(), "new example")
             self.assertEqual((target / "backend/main.py").read_text(), "new code")
             self.assertEqual((target / "scripts/server.sh").read_text(), "new launcher")
+            self.assertEqual((target / "data/initial_plan.json").read_text(), "new seed")
 
 
 if __name__ == "__main__":

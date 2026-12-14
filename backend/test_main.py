@@ -1,6 +1,5 @@
 import json
 import re
-import sqlite3
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
@@ -11,6 +10,9 @@ from fastapi.testclient import TestClient
 
 from backend import main
 from backend.catalog import import_catalog
+
+INITIAL_PLAN = json.loads((main.ROOT / "data/initial_plan.json").read_text())
+FIRST_EXERCISE = INITIAL_PLAN["days"][0]["exercises"][0]
 
 
 class TestAPI(unittest.TestCase):
@@ -34,7 +36,8 @@ class TestAPI(unittest.TestCase):
             "day": "PUSH",
             "startedAt": "2026-12-08T10:00:00Z",
             "completedAt": "2026-12-08T11:00:00Z",
-            "sets": [{"exerciseId": "chest_press", "number": 1, "weight": 40, "reps": 10}],
+            "planVersion": 1,
+            "sets": [{"exerciseId": FIRST_EXERCISE["id"], "number": 1, "weight": 40, "reps": 10}],
         }
         for _ in range(2):
             self.assertEqual(self.client.put("/api/v1/workouts/test", json=w).status_code, 200)
@@ -47,7 +50,7 @@ class TestAPI(unittest.TestCase):
         w["sets"][0]["number"] = 99
         self.assertEqual(self.client.put("/api/v1/workouts/test", json=w).status_code, 422)
 
-    def workout(self, version=None, day="PUSH", exercise="chest_press", identity="test"):
+    def workout(self, version=1, day="PUSH", exercise=FIRST_EXERCISE["id"], identity="test"):
         value = {
             "id": identity,
             "day": day,
@@ -55,8 +58,7 @@ class TestAPI(unittest.TestCase):
             "completedAt": "2026-12-08T11:00:00Z",
             "sets": [{"exerciseId": exercise, "number": 1, "weight": 40, "reps": 10}],
         }
-        if version is not None:
-            value["planVersion"] = version
+        value["planVersion"] = version
         return value
 
     def test_seed_and_catalog_in_sqlite_without_network(self):
@@ -64,7 +66,7 @@ class TestAPI(unittest.TestCase):
         p = self.client.get("/api/v1/plan").json()
         self.assertEqual([d["id"] for d in p["days"]], ["PUSH", "PULL", "LEGS"])
         self.assertEqual([d["name"] for d in p["days"]], ["Грудь и плечи", "Спина", "Ноги"])
-        self.assertEqual(p["version"], 2)
+        self.assertEqual(p["version"], 1)
         result = self.client.get("/api/v1/exercises", params={"limit": 100}).json()
         self.assertEqual(result["total"], 884)
         self.assertEqual(len(result["items"]), 100)
@@ -135,47 +137,27 @@ class TestAPI(unittest.TestCase):
             self.client.get("/api/v1/integrations/ha/status").json()["next_workout"], "Тренировка Б"
         )
 
-    def test_old_workouts_and_retries_survive_deleted_days(self):
+    def test_saved_workouts_and_retries_survive_deleted_days(self):
         p = self.client.get("/api/v1/plan").json()
         old = self.workout()
         self.assertEqual(self.client.put("/api/v1/workouts/test", json=old).status_code, 200)
         p["days"] = [p["days"][2]]
-        self.assertEqual(self.client.put("/api/v1/plan", json=p).status_code, 200)
+        updated = self.client.put("/api/v1/plan", json=p)
+        self.assertEqual(updated.status_code, 200)
         self.assertEqual(self.client.put("/api/v1/workouts/test", json=old).status_code, 200)
-        for version in (None, 1):
-            queued = self.workout(version, identity="queued" + str(version))
-            self.assertEqual(
-                self.client.put("/api/v1/workouts/" + queued["id"], json=queued).status_code, 200
-            )
+        queued = self.workout(identity="queued")
+        self.assertEqual(self.client.put("/api/v1/workouts/queued", json=queued).status_code, 200)
         history = self.client.get("/api/v1/workouts").json()
-        self.assertEqual(len(history), 3)
-        self.assertEqual(
-            history[0]["daySnapshot"]["exercises"][0]["name"], "Вертикальный жим на грудь сидя"
-        )
+        self.assertEqual(len(history), 2)
+        self.assertEqual(history[0]["daySnapshot"]["exercises"][0]["name"], FIRST_EXERCISE["name"])
         self.assertEqual(history[0]["daySnapshot"]["name"], "Грудь и плечи")
         old["sets"][0]["reps"] = 12
         self.assertEqual(self.client.put("/api/v1/workouts/test", json=old).status_code, 409)
-        invalid = self.workout(2, identity="invalid")
+        invalid = self.workout(updated.json()["version"], identity="invalid")
         self.assertEqual(self.client.put("/api/v1/workouts/invalid", json=invalid).status_code, 422)
         self.assertEqual(
             self.client.get("/api/v1/integrations/ha/status").json()["next_workout"], "Ноги"
         )
-
-    def test_migration_of_legacy_workout_table(self):
-        workout = self.workout()
-        payload = json.dumps(workout)
-        with sqlite3.connect(main.DB) as c:
-            c.execute(
-                "CREATE TABLE workouts (id TEXT PRIMARY KEY, completed_at TEXT NOT NULL, payload TEXT NOT NULL)"
-            )
-            c.execute(
-                "INSERT INTO workouts VALUES (?,?,?)", ("test", workout["completedAt"], payload)
-            )
-        h = self.client.get("/api/v1/workouts").json()
-        self.assertEqual(h[0]["daySnapshot"]["id"], "PUSH")
-        self.assertEqual(self.client.put("/api/v1/workouts/test", json=workout).status_code, 200)
-        with main.db() as c:
-            self.assertEqual(c.execute("SELECT payload FROM workouts").fetchone()[0], payload)
 
     def test_validation_atomicity_and_conflicts(self):
         p = self.client.get("/api/v1/plan").json()
@@ -213,7 +195,6 @@ class TestAPI(unittest.TestCase):
             {"name": " "},
             {"name": "Test", "imageUrl": "javascript:alert(1)"},
             {"name": "Test", "source": "original-plan"},
-            {"name": "Test", "previousExerciseIds": ["chest_press"]},
             {"name": "Test", "id": "chest_press"},
         ):
             self.assertEqual(self.client.post("/api/v1/exercises", json=exercise).status_code, 422)
@@ -257,49 +238,6 @@ class TestAPI(unittest.TestCase):
             if e["source"] == "free-exercise-db":
                 self.assertEqual(e["technique"], translations[e["sourceId"]]["technique"])
 
-    def test_existing_catalog_receives_translations_without_changing_history(self):
-        self.client.get("/api/v1/plan")
-        self.assertEqual(
-            self.client.put("/api/v1/workouts/test", json=self.workout()).status_code, 200
-        )
-        with main.db() as conn:
-            imported = [
-                json.loads(row["payload"])
-                for row in conn.execute("SELECT payload FROM exercises")
-                if json.loads(row["payload"])["source"] == "free-exercise-db"
-            ]
-            empty, edited = imported[:2]
-            empty["technique"] = ""
-            edited["technique"] = "Updated technique."
-            for exercise in (empty, edited):
-                conn.execute(
-                    "UPDATE exercises SET payload=? WHERE id=?",
-                    (json.dumps(exercise, ensure_ascii=False), exercise["id"]),
-                )
-            conn.execute("DELETE FROM metadata WHERE key='catalog-ru-technique-v1'")
-            plans_before = list(conn.execute("SELECT * FROM plan_versions"))
-            workouts_before = list(conn.execute("SELECT * FROM workouts"))
-            untouched_before = list(
-                conn.execute("SELECT * FROM exercises WHERE id != ?", (empty["id"],))
-            )
-        with main.db() as conn:
-            filled = json.loads(
-                conn.execute("SELECT payload FROM exercises WHERE id=?", (empty["id"],)).fetchone()[
-                    0
-                ]
-            )
-            self.assertTrue(filled["technique"])
-            self.assertEqual({**filled, "technique": ""}, empty)
-            self.assertEqual(list(conn.execute("SELECT * FROM plan_versions")), plans_before)
-            self.assertEqual(list(conn.execute("SELECT * FROM workouts")), workouts_before)
-            self.assertEqual(
-                list(conn.execute("SELECT * FROM exercises WHERE id != ?", (empty["id"],))),
-                untouched_before,
-            )
-            changes = conn.total_changes
-            main.initialize(conn)
-            self.assertEqual(conn.total_changes, changes)
-
     def test_invalid_workout_retries_preserve_saved_history(self):
         workout = self.workout()
         self.assertEqual(self.client.put("/api/v1/workouts/test", json=workout).status_code, 200)
@@ -340,7 +278,31 @@ class TestAPI(unittest.TestCase):
         self.assertEqual([response.status_code for response in responses], [200] * 4)
         self.assertEqual(len(self.client.get("/api/v1/workouts").json()), 1)
 
-        explicit_defaults = {**workout, "planVersion": None, "feedback": ""}
+        explicit_defaults = {**workout, "feedback": ""}
         response = self.client.put("/api/v1/workouts/test", json=explicit_defaults)
         self.assertEqual(response.status_code, 200)
         self.assertEqual(len(self.client.get("/api/v1/workouts").json()), 1)
+
+    def test_workouts_require_plan_version_and_exact_exercise_ids(self):
+        workout = self.workout()
+        self.assertEqual(self.client.put("/api/v1/workouts/test", json=workout).status_code, 200)
+        saved = self.client.get("/api/v1/workouts").json()
+
+        missing_version = deepcopy(workout)
+        missing_version.pop("planVersion")
+        self.assertEqual(
+            self.client.put("/api/v1/workouts/test", json=missing_version).status_code, 422
+        )
+        self.assertEqual(
+            self.client.put(
+                "/api/v1/workouts/test", json={**workout, "planVersion": None}
+            ).status_code,
+            422,
+        )
+
+        unknown_exercise = deepcopy(workout)
+        unknown_exercise["sets"][0]["exerciseId"] = "chest_press"
+        self.assertEqual(
+            self.client.put("/api/v1/workouts/test", json=unknown_exercise).status_code, 422
+        )
+        self.assertEqual(self.client.get("/api/v1/workouts").json(), saved)

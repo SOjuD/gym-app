@@ -1,7 +1,7 @@
-import type { Plan, Workout } from '../../types';
+import type { Workout } from '../../types';
 import { WorkoutHistoryCard } from './WorkoutHistoryCard';
 
-type Props = { plan: Plan; workouts: Workout[]; pending: Workout[]; onSync: () => void };
+type Props = { workouts: Workout[]; pending: Workout[]; onSync: () => void };
 
 function exportWorkouts(workouts: Workout[]) {
   const link = document.createElement('a');
@@ -13,7 +13,7 @@ function exportWorkouts(workouts: Workout[]) {
   URL.revokeObjectURL(link.href);
 }
 
-export function HistoryView({ plan, workouts, pending, onSync }: Props) {
+export function HistoryView({ workouts, pending, onSync }: Props) {
   return (
     <>
       <section className="hero">
@@ -31,7 +31,6 @@ export function HistoryView({ plan, workouts, pending, onSync }: Props) {
         <WorkoutHistoryCard
           key={workout.id}
           workout={workout}
-          plan={plan}
           pending={pending.some((item) => item.id === workout.id)}
         />
       ))}

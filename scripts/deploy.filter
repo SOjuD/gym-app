@@ -21,7 +21,7 @@
 + /scripts/
 + /scripts/server.sh
 + /data/
-+ /data/workout_plan.json
++ /data/initial_plan.json
 + /data/exercise_catalog.json
 + /data/exercise_catalog.ru.json
 - *

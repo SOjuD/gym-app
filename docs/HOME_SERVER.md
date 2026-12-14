@@ -1,10 +1,45 @@
 # Home server deployment record
 
 These are the initial Trainings MVP deployment settings from 2026-12-08,
-reconstructed from deployment history. The server was reached and updated on
-2026-12-10 for the user-authorized catalog transition. The existing Compose
-project, data volume, and LAN port binding were preserved. The container became
-healthy and the plan/history APIs were verified after the update.
+reconstructed from deployment history. The latest user-authorized update was
+completed on 2026-12-14 after local preview acceptance. The existing Compose
+project, data volume, environment and LAN port binding were preserved. The
+container is healthy and the plan/history APIs and browser UI were verified.
+
+## Current-format deployment — 2026-12-14
+
+The server now runs the same frontend build verified in the local preview. The
+application contains no old-ID mappings, runtime migrations, missing-version
+defaults, or old-format recovery. Existing plan version numbers were retained;
+`/app/data/initial_plan.json` is used only when creating a fresh database.
+
+Before transferring source, a consistent SQLite backup was verified and copied
+to the Mac. The previous application image was retained as
+`trainings-before-current-format:20261214T183140Z`. The new image was built and
+verified with disposable storage while the old service remained available.
+
+The old service was then stopped. A separate maintenance container created and
+verified the immediate pre-update backup at
+`/var/lib/trainings/backups/canonical-exercise-ids-20261214T183448517071Z.sqlite3`
+before applying the atomic data update. That backup was also copied to the Mac
+under ignored `data/backups/server-update-20261214T183140Z/`. One-off tools were
+not added to the application or deployed image.
+
+All saved plans, workouts, snapshots and catalog entries were compared against
+the immediate backup. Historical names, targets, weights, repetitions, dates,
+feedback and plan version numbers were preserved. Only intended exercise IDs,
+removed alias fields, explicit workout versions and missing snapshots changed.
+
+The new container passed readiness checks. The plan, saved version, history,
+catalog-filter and HA APIs returned HTTP 200, the served JavaScript hash matched
+the verified local build, and the browser displayed complete history with no
+pending submissions. This does not establish authentication/HTTPS or real iPhone
+acceptance beyond the existing private LAN setup.
+
+For rollback, stop application writers, retain the current database, restore the
+verified immediate backup, and use the retained old image together with that
+backup. Do not run the old image against a database whose identity format has
+changed without restoring the matching backup.
 
 ## Catalog transition verification
 
@@ -14,8 +49,8 @@ volume's `backups/catalog-transition-<UTC timestamp>.sqlite3` and was also copie
 to the Mac's ignored `data/backups/` directory. Active plan version 2 uses 15
 imported exercises and four unmatched custom variants. Previous plan payloads,
 completed workout rows, and all plan targets were compared against the backup
-and preserved. See [the catalog notes](../data/EXERCISE_CATALOG_SOURCE.md#original-exercise-transition)
-for the mapping and recovery process. This verification does not establish
+and preserved. See [the catalog notes](../data/EXERCISE_CATALOG_SOURCE.md#selected-exercises)
+for the current catalog and data-format requirements. This verification does not establish
 HTTPS/authentication configuration or actual iPhone acceptance.
 
 ## Connection and location
