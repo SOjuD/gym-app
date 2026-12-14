@@ -7,6 +7,8 @@ BASE = os.getenv("TRAININGS_TEST_URL", "http://127.0.0.1:8000")
 with sync_playwright() as p:
     browser = p.chromium.launch(args=["--no-sandbox"])
     context = browser.new_context(viewport={"width": 390, "height": 844}, service_workers="allow")
+    initial_plan = context.request.get(BASE + "/api/v1/plan").json()
+    first_exercise_name = initial_plan["days"][0]["exercises"][0]["name"]
     page = context.new_page()
     page.goto(BASE)
     page.get_by_role("button", name="Начать тренировку").wait_for()
@@ -16,7 +18,7 @@ with sync_playwright() as p:
     context.set_offline(True)
     page.reload()
     page.get_by_role("button", name="Начать тренировку").click()
-    page.get_by_label("Вертикальный жим на грудь сидя вес 1", exact=True).fill("40")
+    page.get_by_label(f"{first_exercise_name} вес 1", exact=True).fill("40")
     page.get_by_role("button", name="Отметить подход 1", exact=True).first.click()
     page.reload()
     page.get_by_text("1 / 21 подходов").wait_for()

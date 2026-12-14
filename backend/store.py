@@ -1,16 +1,58 @@
 import json
+import sqlite3
+from contextlib import closing
 from copy import deepcopy
-from datetime import timezone
+from datetime import datetime, timezone
 from pathlib import Path
 from sqlite3 import Connection
 
-from backend.catalog import encode, fill_catalog_techniques, import_catalog, insert_exercise
+from backend.catalog import (
+    CATALOG_TRANSITION_KEY,
+    encode,
+    fill_catalog_techniques,
+    import_catalog,
+    insert_exercise,
+    replace_original_exercises,
+)
 from backend.models import DayInput, PlanInput, Workout
 
 ROOT = Path(__file__).resolve().parents[1]
 INITIAL_PLAN_VERSION = 1
 EXERCISE_TARGET_FIELDS = {"sets", "reps", "restSeconds", "weightKg", "order"}
 INITIAL_DAY_NAMES = {"PUSH": "Грудь и плечи", "PULL": "Спина", "LEGS": "Ноги"}
+
+
+def backup_before_catalog_transition(connection: Connection, database_path: Path) -> Path | None:
+    tables = {
+        row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    if not tables:
+        return None
+    if "metadata" in tables:
+        migrated = connection.execute(
+            "SELECT 1 FROM metadata WHERE key=?", (CATALOG_TRANSITION_KEY,)
+        ).fetchone()
+        if migrated:
+            return None
+
+    backup_directory = database_path.parent / "backups"
+    backup_directory.mkdir(mode=0o700, exist_ok=True)
+    timestamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ")
+    backup_path = backup_directory / f"catalog-transition-{timestamp}.sqlite3"
+    backup_path.touch(mode=0o600, exist_ok=False)
+    source_uri = database_path.resolve().as_uri() + "?mode=ro"
+    try:
+        with (
+            closing(sqlite3.connect(source_uri, uri=True)) as source,
+            closing(sqlite3.connect(backup_path)) as backup,
+        ):
+            source.backup(backup)
+            if backup.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                raise ValueError("Catalog migration backup failed its integrity check")
+    except Exception:
+        backup_path.unlink()
+        raise
+    return backup_path
 
 
 def seed_plan() -> dict:
@@ -76,6 +118,36 @@ def initialize(connection: Connection) -> None:
     if not techniques_filled:
         fill_catalog_techniques(connection)
         connection.execute("INSERT INTO metadata VALUES ('catalog-ru-technique-v1', 'imported')")
+
+    migrate_original_catalog(connection)
+
+
+def migrate_original_catalog(connection: Connection) -> None:
+    migrated = connection.execute(
+        "SELECT 1 FROM metadata WHERE key=?", (CATALOG_TRANSITION_KEY,)
+    ).fetchone()
+    if migrated:
+        return
+
+    replacements = replace_original_exercises(connection)
+    replacements_by_id = {exercise["id"]: exercise for exercise in replacements.values()}
+    current_plan = get_plan(connection)
+    updated_plan = deepcopy(current_plan)
+    for day in updated_plan["days"]:
+        for index, exercise in enumerate(day["exercises"]):
+            replacement = replacements.get(exercise["id"]) or replacements_by_id.get(exercise["id"])
+            if replacement is None:
+                continue
+            targets = {
+                field: value for field, value in exercise.items() if field in EXERCISE_TARGET_FIELDS
+            }
+            day["exercises"][index] = {**replacement, **targets}
+
+    if updated_plan != current_plan:
+        PlanInput.model_validate(updated_plan)
+        updated_plan["version"] = current_plan["version"] + 1
+        insert_plan(connection, updated_plan)
+    connection.execute("INSERT INTO metadata VALUES (?, 'completed')", (CATALOG_TRANSITION_KEY,))
 
 
 def get_plan(connection: Connection, version: int | None = None) -> dict | None:

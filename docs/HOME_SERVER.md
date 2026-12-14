@@ -1,8 +1,22 @@
 # Home server deployment record
 
 These are the initial Trainings MVP deployment settings from 2026-12-08,
-reconstructed from deployment history. The server was unreachable on 2026-12-10;
-its current state has not been verified.
+reconstructed from deployment history. The server was reached and updated on
+2026-12-10 for the user-authorized catalog transition. The existing Compose
+project, data volume, and LAN port binding were preserved. The container became
+healthy and the plan/history APIs were verified after the update.
+
+## Catalog transition verification
+
+Verified SQLite backups were created before changing the local and server
+databases. The server's immediate pre-migration backup remains in the data
+volume's `backups/catalog-transition-<UTC timestamp>.sqlite3` and was also copied
+to the Mac's ignored `data/backups/` directory. Active plan version 2 uses 15
+imported exercises and four unmatched custom variants. Previous plan payloads,
+completed workout rows, and all plan targets were compared against the backup
+and preserved. See [the catalog notes](../data/EXERCISE_CATALOG_SOURCE.md#original-exercise-transition)
+for the mapping and recovery process. This verification does not establish
+HTTPS/authentication configuration or actual iPhone acceptance.
 
 ## Connection and location
 

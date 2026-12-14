@@ -64,9 +64,9 @@ class TestAPI(unittest.TestCase):
         p = self.client.get("/api/v1/plan").json()
         self.assertEqual([d["id"] for d in p["days"]], ["PUSH", "PULL", "LEGS"])
         self.assertEqual([d["name"] for d in p["days"]], ["Грудь и плечи", "Спина", "Ноги"])
-        self.assertEqual(p["version"], 1)
+        self.assertEqual(p["version"], 2)
         result = self.client.get("/api/v1/exercises", params={"limit": 100}).json()
-        self.assertEqual(result["total"], 899)
+        self.assertEqual(result["total"], 884)
         self.assertEqual(len(result["items"]), 100)
         found = self.client.get(
             "/api/v1/exercises",
@@ -116,7 +116,7 @@ class TestAPI(unittest.TestCase):
         saved = self.client.put("/api/v1/plan", json=p)
         self.assertEqual(saved.status_code, 200, saved.text)
         updated = saved.json()
-        self.assertEqual(updated["version"], 2)
+        self.assertEqual(updated["version"], p["version"] + 1)
         self.assertEqual(updated["sessionsPerWeek"], 2)
         self.assertEqual(updated["exerciseCount"], 7)
         self.assertEqual(updated["weeklyWorkingSets"], 20)
@@ -127,7 +127,7 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(
             self.client.get("/api/v1/exercises", params={"q": "моё"}).json()["total"], 1
         )
-        new_workout = self.workout(2, "day_new", exercise["id"])
+        new_workout = self.workout(updated["version"], "day_new", exercise["id"])
         self.assertEqual(
             self.client.put("/api/v1/workouts/test", json=new_workout).status_code, 200
         )
@@ -204,7 +204,7 @@ class TestAPI(unittest.TestCase):
                 pool.map(lambda _: self.client.put("/api/v1/plan", json=p).status_code, range(2))
             )
         self.assertEqual(sorted(codes), [200, 409])
-        self.assertEqual(self.client.get("/api/v1/plans/1").json(), p)
+        self.assertEqual(self.client.get("/api/v1/plans/" + str(p["version"])).json(), p)
         self.assertEqual(self.client.get("/api/v1/plans/999").status_code, 404)
 
     def test_custom_validation_and_failed_import_rollback(self):
@@ -213,6 +213,7 @@ class TestAPI(unittest.TestCase):
             {"name": " "},
             {"name": "Test", "imageUrl": "javascript:alert(1)"},
             {"name": "Test", "source": "original-plan"},
+            {"name": "Test", "previousExerciseIds": ["chest_press"]},
             {"name": "Test", "id": "chest_press"},
         ):
             self.assertEqual(self.client.post("/api/v1/exercises", json=exercise).status_code, 422)
@@ -222,7 +223,7 @@ class TestAPI(unittest.TestCase):
         with self.assertRaises(ValueError):
             with main.db() as c:
                 import_catalog(c, path)
-        self.assertEqual(self.client.get("/api/v1/exercises").json()["total"], 899)
+        self.assertEqual(self.client.get("/api/v1/exercises").json()["total"], 884)
 
     def test_entire_catalog_has_complete_russian_instructions(self):
         source = json.loads((main.ROOT / "data/exercise_catalog.json").read_text())
@@ -244,13 +245,13 @@ class TestAPI(unittest.TestCase):
             if not row["instructions"]:
                 self.assertIn("В исходном каталоге нет описания техники", localized["technique"])
         items = []
-        for offset in range(0, 899, 100):
+        for offset in range(0, 884, 100):
             items.extend(
                 self.client.get(
                     "/api/v1/exercises", params={"offset": offset, "limit": 100}
                 ).json()["items"]
             )
-        self.assertEqual(len(items), 899)
+        self.assertEqual(len(items), 884)
         for e in items:
             self.assertRegex(e["name"], r"[А-Яа-яЁё]")
             if e["source"] == "free-exercise-db":

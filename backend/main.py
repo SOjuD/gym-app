@@ -11,6 +11,7 @@ from fastapi.staticfiles import StaticFiles
 from backend.catalog import get_exercise_filters, insert_exercise, search_exercises
 from backend.models import CustomExercise, PlanInput, Workout
 from backend.store import (
+    backup_before_catalog_transition,
     build_plan,
     get_plan,
     get_workout,
@@ -35,6 +36,7 @@ def db() -> Iterator[sqlite3.Connection]:
     connection.row_factory = sqlite3.Row
     try:
         connection.execute("BEGIN IMMEDIATE")
+        backup_before_catalog_transition(connection, DB)
         initialize(connection)
         yield connection
         connection.commit()
@@ -97,7 +99,7 @@ def exercise_filters():
 @app.post("/api/v1/exercises", status_code=201)
 def create_exercise(exercise: CustomExercise):
     catalog_entry = {
-        **exercise.model_dump(exclude={"id"}),
+        **exercise.model_dump(exclude={"id", "previousExerciseIds"}),
         "id": "custom_" + uuid4().hex,
         "source": "custom",
     }

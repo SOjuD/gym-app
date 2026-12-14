@@ -51,6 +51,17 @@ workout submissions serialize across worker processes. Old clients without a
 plan version are validated against immutable version 1, preserving queued workouts
 created before the editor was introduced.
 
+Before the catalog transition changes an existing database, a separate read-only
+SQLite connection creates a verified backup in the data directory's `backups/`
+folder while the application holds the write reservation. Backup failure stops
+initialization without changing data. The transition runs once in the transaction:
+15 original exercises become imported entries and four remain custom exercises.
+It creates a new active plan version while retaining all existing versions,
+workout payloads, and snapshots. Fresh databases retain seed version 1 for legacy
+clients and start with the migrated version 2. See
+[the catalog transition notes](data/EXERCISE_CATALOG_SOURCE.md#original-exercise-transition)
+for the reviewed mapping and backup recovery instructions.
+
 ## Reading the main workflows
 
 Start with `App.tsx`: it composes the plan, history, and workout hooks, handles
@@ -59,7 +70,8 @@ while screens change, preserving drafts, the sync queue, and the rest timer.
 
 For a workout, follow `useWorkoutSession` from `start` to `getSet`, `toggleSet`,
 and `finish`. `getDefaultSet` selects the first matching historical set in the
-existing history order; a missing weight falls back to the exercise target.
+existing history order, matching the exercise ID or its server-managed
+`previousExerciseIds`; a missing weight falls back to the exercise target.
 `collectCompletedSets` visits exercises and their planned set numbers in order,
 includes completed sets only, and keeps an empty weight as `null`. The hook queues
 the result through `useWorkoutHistory`, which removes each pending entry only
@@ -183,8 +195,10 @@ access through the VPN/proxy, including the API.
   supports arbitrary day names, adding/removing/reordering days and exercises,
   catalog replacement, set counts, repetition/rest ranges, weight, and per-side
   repetitions. A plan contains 1–14 days, up to 40 exercises and 100 sets per day.
-- A local SQLite catalog contains 880 Free Exercise DB exercises and the original
-  19. Search by Russian or English name, muscle, or equipment; filter and paginate
+- A local SQLite catalog contains 880 Free Exercise DB exercises and four custom
+  seed exercises without exact imported equivalents. The original 19 selections
+  now use 15 imported entries and those four custom entries. Search by Russian or
+  English name, muscle, or equipment; filter and paginate
   results; create custom exercises with a name, muscles, technique, and image URL.
   Imported names and instructions are translated for the UI, with a fallback where
   the source has no instructions. Source, license, translation limitations, and
@@ -282,6 +296,7 @@ script in another terminal. Set `TRAININGS_TEST_URL` to use a port other than 80
 | `python tests/smoke.py` | `TRAININGS_DATA=/tmp/trainings-test uvicorn backend.main:app` | Offline reload, draft, completion, and synchronization; creates a demonstration workout. |
 | `python tests/smoke_editor.py` | `TRAININGS_DATA=/tmp/trainings-editor-test uvicorn backend.main:app` | Replacement, custom exercise, day order, failed save/retry, restoring an old workout snapshot, history, and widths of 320/390/430px. |
 | `python tests/smoke_workflows.py` | `TRAININGS_DATA=/tmp/trainings-workflows-test uvicorn backend.main:app` | Day disclosure after reordering, field retention, validation, catalog, cancellation, draft/timer restoration, history export, and mobile widths. |
+| `python tests/smoke_catalog_transition.py` | `TRAININGS_DATA=/tmp/trainings-transition-test uvicorn backend.main:app` | Restore a legacy draft and queue, preserve historical snapshots and retries, and reuse legacy weights in the migrated plan. |
 
 Use a new empty directory for each run; the paths above are examples, not directories
 that the scripts automatically reset.

@@ -49,6 +49,7 @@ class ExerciseInfo(BaseModel):
     technique: str = Field(default="", max_length=12000)
     imageUrl: str = Field(default="", max_length=2000)
     imageSourceUrl: str = Field(default="", max_length=2000)
+    previousExerciseIds: list[Identifier] = Field(default_factory=list, max_length=40)
 
     @field_validator("imageUrl", "imageSourceUrl")
     @classmethod
@@ -62,6 +63,7 @@ class ExerciseInfo(BaseModel):
 class CustomExercise(ExerciseInfo):
     model_config = ConfigDict(extra="forbid")
     id: None = None
+    previousExerciseIds: None = None
 
 
 class ExerciseTarget(BaseModel):

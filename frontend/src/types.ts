@@ -11,6 +11,7 @@ export type ExerciseInfo = {
   imageSourceUrl?: string;
   imageNote?: string;
   source?: string;
+  previousExerciseIds?: string[];
   additionalImageUrls?: string[];
 };
 export type Exercise = ExerciseInfo & {

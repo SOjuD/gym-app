@@ -7,7 +7,8 @@ BASE = os.getenv("TRAININGS_TEST_URL", "http://127.0.0.1:8000")
 with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 390, "height": 844})
-    assert context.request.get(BASE + "/api/v1/plan").json()["version"] == 1
+    initial_plan = context.request.get(BASE + "/api/v1/plan").json()
+    assert initial_plan["version"] == 2
     assert context.request.get(BASE + "/api/v1/workouts").json() == []
     page = context.new_page()
     errors = []
@@ -50,7 +51,7 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Сохранить план", exact=True).click()
     expect(page.get_by_role("button", name="Мой день", exact=True)).to_be_visible()
     updated = context.request.get(BASE + "/api/v1/plan").json()
-    assert updated["version"] == 2
+    assert updated["version"] == initial_plan["version"] + 1
     assert [d["name"] for d in updated["days"]] == ["Верх тела", "Спина", "Мой день", "Ноги"]
     page.reload()
     expect(page.get_by_text("1 / 21 подходов")).to_be_visible()
@@ -58,8 +59,8 @@ with sync_playwright() as p:
     page.get_by_role("button", name="Завершить тренировку", exact=True).click()
     expect(page.get_by_text("0 ожидают синхронизации", exact=False)).to_be_visible()
     saved = context.request.get(BASE + "/api/v1/workouts").json()[0]
-    assert saved["planVersion"] == 1
-    assert saved["daySnapshot"]["exercises"][0]["id"] == "chest_press"
+    assert saved["planVersion"] == initial_plan["version"]
+    assert saved["daySnapshot"] == initial_plan["days"][0]
     page.locator("nav").get_by_role("button", name="План").click()
     for width in (320, 390, 430):
         page.set_viewport_size({"width": width, "height": 844})

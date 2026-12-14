@@ -10,7 +10,9 @@ BASE = os.getenv("TRAININGS_TEST_URL", "http://127.0.0.1:8000")
 with sync_playwright() as p:
     browser = p.chromium.launch()
     context = browser.new_context(viewport={"width": 390, "height": 844})
-    assert context.request.get(BASE + "/api/v1/plan").json()["version"] == 1
+    initial_plan = context.request.get(BASE + "/api/v1/plan").json()
+    assert initial_plan["version"] == 2
+    first_exercise_name = initial_plan["days"][0]["exercises"][0]["name"]
     assert context.request.get(BASE + "/api/v1/workouts").json() == []
     page = context.new_page()
     page.route(re.compile(r"^https://"), lambda route: route.abort())
@@ -53,22 +55,20 @@ with sync_playwright() as p:
     page.get_by_label("Название дня 1", exact=True).fill("Несохранённое название")
     page.get_by_role("button", name="Отмена", exact=True).click()
     unchanged_plan = context.request.get(BASE + "/api/v1/plan").json()
-    assert unchanged_plan["version"] == 1
+    assert unchanged_plan["version"] == initial_plan["version"]
     assert unchanged_plan["days"][0]["name"] == "Грудь и плечи"
     assert unchanged_plan["days"][0]["exercises"][0]["sets"] == 3
     page.get_by_role("button", name="Начать тренировку", exact=False).click()
-    page.get_by_label("Вертикальный жим на грудь сидя вес 1", exact=True).fill("40")
-    page.get_by_label("Вертикальный жим на грудь сидя повторения 1", exact=True).fill("0")
+    page.get_by_label(f"{first_exercise_name} вес 1", exact=True).fill("40")
+    page.get_by_label(f"{first_exercise_name} повторения 1", exact=True).fill("0")
     expect(page.get_by_role("button", name="Отметить подход 1", exact=True).first).to_be_disabled()
-    page.get_by_label("Вертикальный жим на грудь сидя повторения 1", exact=True).fill("8")
+    page.get_by_label(f"{first_exercise_name} повторения 1", exact=True).fill("8")
     page.get_by_role("button", name="Отметить подход 1", exact=True).first.click()
     expect(page.locator(".timer")).to_be_visible()
     page.get_by_placeholder("Заметки, дискомфорт, восстановление", exact=True).fill("Хорошо")
     page.locator("nav").get_by_role("button", name="История").click()
     page.locator("nav").get_by_role("button", name="Тренировка").click()
-    expect(page.get_by_label("Вертикальный жим на грудь сидя вес 1", exact=True)).to_have_value(
-        "40"
-    )
+    expect(page.get_by_label(f"{first_exercise_name} вес 1", exact=True)).to_have_value("40")
     page.reload()
     expect(page.get_by_text("1 / 21 подходов")).to_be_visible()
     expect(
@@ -86,9 +86,7 @@ with sync_playwright() as p:
     assert exported[0]["feedback"] == "Хорошо"
     page.locator("nav").get_by_role("button", name="План").click()
     page.get_by_role("button", name="Начать тренировку", exact=False).click()
-    expect(page.get_by_label("Вертикальный жим на грудь сидя вес 1", exact=True)).to_have_value(
-        "40"
-    )
+    expect(page.get_by_label(f"{first_exercise_name} вес 1", exact=True)).to_have_value("40")
     page.get_by_role("button", name="Отменить тренировку", exact=True).click()
     for width in (320, 390, 430):
         page.set_viewport_size({"width": width, "height": 844})

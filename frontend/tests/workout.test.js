@@ -66,6 +66,34 @@ test('set defaults use the first matching history entry and preserve zero or mis
   assert.equal(getDefaultSet({ ...exercise, weightKg: null }, 1, history).weight, '');
 });
 
+test('migrated exercises reuse legacy weights and prefer the most recent matching set', () => {
+  const migratedExercise = { ...exercise, id: 'imported-press', previousExerciseIds: ['press'] };
+  const history = [
+    { sets: [{ exerciseId: 'unrelated', number: 1, weight: 99 }] },
+    { sets: [{ exerciseId: 'press', number: 1, weight: 40 }] },
+  ];
+  const originalHistory = structuredClone(history);
+
+  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '40');
+  assert.equal(getDefaultSet(migratedExercise, 2, history).weight, '25');
+  assert.deepEqual(history, originalHistory);
+
+  history.unshift({ sets: [{ exerciseId: 'imported-press', number: 1, weight: 45 }] });
+  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '45');
+
+  history.unshift({ sets: [{ exerciseId: 'press', number: 1, weight: 0 }] });
+  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '0');
+  history[0].sets[0].weight = null;
+  assert.equal(getDefaultSet(migratedExercise, 1, history).weight, '25');
+});
+
+test('invalid cached exercise aliases do not break workout defaults', () => {
+  const history = [{ sets: [{ exerciseId: exercise.id, number: 1, weight: 30 }] }];
+  for (const previousExerciseIds of [null, 'press', [null, 12, {}]]) {
+    assert.equal(getDefaultSet({ ...exercise, previousExerciseIds }, 1, history).weight, '30');
+  }
+});
+
 test('completion includes only completed planned sets in day order and keeps unweighted sets null', () => {
   const secondExercise = { ...exercise, id: 'row', sets: 1 };
   const day = { exercises: [exercise, secondExercise] };
